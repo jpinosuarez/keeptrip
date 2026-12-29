@@ -5,9 +5,10 @@
 ---
 
 ## 🧭 0. EXTERNAL KNOWLEDGE & SOURCE OF TRUTH
-- **Product Vision & Personas:** For user personas (Mateo & Valeria), brand essence, and product roadmap discussions, consult the project's documentation and Keeptrip NotebookLM.
-- **Product & Brand Specs (`docs/`):** Consult `docs/Sistema_Visual_Base_Keeptrip.md`, `docs/guia_de_marca_y_tono_de_voz.md`, `docs/AUTO_TITLE_SPEC.md`, `docs/MAPBOX_MAP_CONFIG.md`, `docs/MAPBOX_SECURITY.md`, `docs/IOS_SAFE_AREA.md`, `docs/LIGHTHOUSE_PROTOCOL.md`, and `docs/Unified Kill Switch & Cost-Security Architecture.md` when working on their respective domains.
-- **Operational Guardrails:** Enforced by `.clinerules` and `.clineignore`.
+- **Operational Guardrails:** Enforced by `.clinerules`, `CLAUDE.md` and `.clineignore`.
+- **Feature Inventory & Roadmap:** `docs/FEATURE_STATUS.md`.
+- **Persistent Repo Context:** `memory-bank/` (6 files: `projectbrief`, `productContext`, `systemPatterns`, `techContext`, `activeContext`, `progress`). Treat it as the first stop for durable context.
+- **Product & Brand Specs (`docs/`):** Consult `docs/Sistema_Visual_Base_Keeptrip.md`, `docs/guia_de_marca_y_tono_de_voz.md`, `docs/AUTO_TITLE_SPEC.md`, `docs/MAPBOX_MAP_CONFIG.md`, `docs/MAPBOX_SECURITY.md`, `docs/IOS_SAFE_AREA.md`, `docs/LIGHTHOUSE_PROTOCOL.md`, `docs/flujo-entornos.md`, and `docs/Unified Kill Switch & Cost-Security Architecture.md` when working on their respective domains.
 
 ---
 
@@ -22,7 +23,7 @@ Keeptrip is a strict **Domain-Driven FSD** project (`app` ➔ `pages` ➔ `widge
 1. **Linguistic Hygiene:** Code is **100% ENGLISH** (variables, functions, filenames, internal comments, git branches, commits).
 2. **Strict i18n:** User-facing strings MUST use `useTranslation()` from `react-i18next`. Keys reside in `src/i18n/locales/{es,en}/` across 13 modular JSON namespaces (`common`, `countries`, `dashboard`, `editor`, `gallery`, `hub`, `landing`, `legal`, `nav`, `search`, `settings`, `share`, `visor`).
 3. **Data Layer (Repository Pattern):** Direct Firestore calls inside UI components are forbidden. Use repositories (e.g., `src/features/viajes/api/viajesRepository.js`, `src/features/invitations/api/invitationsService.js`, `src/features/admin-controls/api/operationalFlagsRepository.js`).
-4. **Clean Code & Styling:** Functional components, custom hooks for business logic, `styled-components` + `theme.js` tokens, and CSS Grid for Bento layouts.
+4. **Clean Code & Styling:** Functional components, custom hooks for business logic, **Tailwind CSS v4** (`tailwindcss ^4.2.4` + `@tailwindcss/postcss ^4.2.4`) with the CSS-first entry `@import "tailwindcss";` in `src/shared/config/styles/index.css`, bridged via `@config "../../../../tailwind.config.js"` to `tailwind.config.js` (which reads design tokens from `src/shared/config/theme.js`) and CSS Grid for Bento layouts.
 
 ---
 
@@ -45,8 +46,8 @@ Financial scalability is a first-class architectural concern. Any solution that 
 ---
 
 ## 🎨 3. UI/UX, DESIGN SYSTEM v2.0 & MOTION
-- **Mobile-First Ergonomics:** Minimum Touch Target is **44x44px** (Primary Actions: 56px height, `min-width: 240px`). Zero horizontal scroll on 360px viewports.
-- **Design Tokens (`src/shared/config/theme.js`):** Use `props.theme.colors.atomicTangerine` (`#FF6B35`), `mutedTeal` (`#45B0A8`), `charcoalBlue` (`#2C3E50`), `props.theme.shadows.float`, and the strict **8px spacing grid**.
+- **Mobile-First Ergonomics:** Minimum Touch Target is **44x44px** (Primary Actions: 56px height, `min-width: 240px`). Zero horizontal scroll on 360px–414px viewports.
+- **Design Tokens (`src/shared/config/theme.js`):** Tokens expose `atomicTangerine` (`#FF6B35`), `mutedTeal` (`#45B0A8`), `charcoalBlue` (`#2C3E50`), surfaces, shadows, and the strict **8px spacing grid**.
 - **Typography:** Headings in `Plus Jakarta Sans` (Bold/ExtraBold), Body in `Inter`, Metrics/Coords in `JetBrains Mono`. **Strictly NO Serif fonts.**
 - **Motion (`framer-motion`):** Standard Spring physics: `type: "spring", stiffness: 100, damping: 20`.
 - **GPU Budget:** Restrict `backdrop-filter: blur(12px)` to fixed navigation bars (`Header.jsx`, `MobileTopBar.jsx`). Avoid dynamic backdrop blurs on scrolling cards.
@@ -59,7 +60,7 @@ Use this exact index to locate files directly without running global `grep` or d
 ### 4.1. App Layer (`src/app/`)
 - **Layout & Shell:** `@app/layout/App.jsx`, `AppScaffold.jsx`, `AppShell.jsx`, `AppModalsManager.jsx`, `MobileCreateFab.jsx`
 - **Providers:** `@app/providers/AuthContext.jsx`, `UIContext.jsx`, `UploadContext.jsx`, `ToastContext.jsx`
-- **Router & Guards:** `@app/router/AppRouter.jsx` (routes: `/`, `/dashboard`, `/trips`, `/trips/:id`, `/settings`, `/legal`), `AuthGuard.jsx`, `AdminGuard.jsx`
+- **Router & Guards:** `@app/router/AppRouter.jsx` — active routes: `/` (Landing, authed → `/dashboard`), `/legal`, and protected: `/dashboard`, `/trips`, `/trips/:id` (Documentary Viewer), `/map` + alias `/mapa`, `/hub` (Traveler Hub / Stats), `/explorer` (redirect → `/hub`), `/invitations` (flag-gated), `/settings`, fallback `*` → `/`. Plus `AuthGuard.jsx`, `AdminGuard.jsx`.
 - **URL Modal Pattern:** Editor opens via search params (`?editing=TRIP_ID` or `?new`). Viewer mounts via nested route `/trips/:id` (`<Outlet />`).
 
 ### 4.2. Entities Layer (`src/entities/`)
@@ -67,54 +68,33 @@ Use this exact index to locate files directly without running global `grep` or d
 
 ### 4.3. Features Layer (`src/features/`)
 - **Trips Data (`features/viajes/`):** `@features/viajes/api/viajesRepository.js`, `@features/viajes/model/hooks/useViajes.js`
-- **Trip Editor (`features/viajes/editor/`):**
-  - *Hooks:* `@features/viajes/editor/model/hooks/useEdicionModalLifecycle.js`, `useAutoSaveEditor.js`, `useEdicionModalSave.js`, `useEdicionGalleryManager.js`, `useEdicionCompanions.js`, `useVirtualKeyboard.js` (+ `__tests__/useVirtualKeyboard.test.jsx`)
-  - *UI:* `@features/viajes/editor/ui/EdicionModal.jsx`, `EditorFocusPanel.jsx` (+ `__tests__/EditorFocusPanel.test.jsx`), `components/EdicionHeaderSection.jsx`, `components/EditableTripHeader.jsx`, `components/EdicionParadasSection.jsx`, `components/CityManager.jsx`, `components/EdicionContextSection.jsx`, `components/EdicionHighlightsSection.jsx`, `components/EdicionNotesSection.jsx`, `components/EdicionGallerySection.jsx`, `components/CoverPickerModal.jsx`, `components/CuratedCoverPicker.jsx`, `components/AccordionSection.jsx`, `components/InvisibleInput.jsx`
-- **Trip Viewer (`features/viajes/viewer/`):**
-  - *Hooks:* `@features/viajes/viewer/hooks/useDocumentaryState.js`, `useVisorViajeData.js`, `useVisorViajeGallery.js`, `useVisorViajeStory.js`, `useVisorViajeUI.js`
-  - *UI:* `@features/viajes/viewer/VisorViaje.jsx` (+ `VisorViaje.test.jsx`), `RouteMap.jsx`, `ContextCard.jsx`, `components/DocumentaryHero.jsx`, `components/VisorHero.jsx`, `components/VisorRouteLayout.jsx`, `components/VisorDestinoLayout.jsx`, `components/VisorTimelineSection.jsx`, `components/VisorStorySection.jsx`, `components/VisorContextSection.jsx`, `components/VisorGallerySection.jsx`
-- **Interactive Map (`features/mapa/`):** `@features/mapa/ui/HomeMap.jsx` (+ `__tests__/HomeMap.smoke.test.jsx`), `MapaView.jsx`, `components/SpinGlobe.js`, `components/MiniMapaRuta.jsx`, `components/MapEmptyState.jsx`, `components/TripRoster.jsx`, `components/TripRosterItem.jsx`
-- **Gamification (`features/gamification/`):**
-  - *Model:* `@features/gamification/model/travelerLevel.js` (+ `__tests__/travelerLevel.test.js`), `achievementDefinitions.js`, `achievementsEngine.js`, `useAchievements.js`, `hooks/useLogStats.js` (+ `useLogStats.test.jsx`)
-  - *UI:* `@features/gamification/ui/TravelerHub.jsx` (+ `__tests__/TravelerHub.test.jsx`), `TravelerProgress.jsx`, `AchievementsGrid.jsx`, `AchievementCard.jsx`, `components/CelebrationQueue.jsx`, `components/LevelUpModal.jsx`
-- **Invitations (`features/invitations/`):** `@features/invitations/api/invitationsService.js` (+ `__tests__`), `model/useInvitations.js` (+ `__tests__`), `ui/InvitationsList.jsx` (+ `__tests__`)
-- **Search (`features/search/`):** `@features/search/model/useDebounce.js`, `useSearchHistory.js`, `ui/SearchModal/SearchModal.jsx`, `ui/SearchPalette/SearchPalette.jsx`, `ui/SearchPalette/RichResultCard.jsx`
-- **Admin Controls (`features/admin-controls/`):** `@features/admin-controls/api/operationalFlagsRepository.js`, `model/operationalLevels.js`, `ui/OperationalControlsSection.jsx` (+ `OperationalControlsSection.test.jsx`)
-- **Auth, Profile & Share:** `@features/auth/ui/AuthModal.jsx`, `@features/profile/ui/ProfileModal/ProfileModal.jsx`, `@features/share/index.js`
+- **Trip Editor (`features/viajes/editor/`):** Hooks `useEdicionModalLifecycle.js`, `useAutoSaveEditor.js`, `useEdicionModalSave.js`, `useEdicionGalleryManager.js`, `useEdicionCompanions.js`, `useVirtualKeyboard.js` (+ tests); UI `EdicionModal.jsx`, `EditorFocusPanel.jsx`, and components `EdicionHeaderSection`, `EditableTripHeader`, `EditorTabBar.jsx`, `EdicionParadasSection`, `CityManager`, `EdicionContextSection`, `EdicionHighlightsSection`, `EdicionNotesSection`, `EdicionGallerySection`, `CoverPickerModal`, `CuratedCoverPicker`, `AccordionSection`, `InvisibleInput`.
+- **Trip Viewer (`features/viajes/viewer/`):** Hooks `useDocumentaryState.js`, `useVisorViajeData.js`, `useVisorViajeGallery.js`, `useVisorViajeStory.js`, `useVisorViajeUI.js`; UI `VisorViaje.jsx`, `RouteMap.jsx`, `ContextCard.jsx`, and components `DocumentaryHero`, `VisorHero`, `VisorRouteLayout`, `VisorDestinoLayout`, `VisorTimelineSection`, `VisorStorySection`, `VisorContextSection`, `VisorGallerySection`, `VisorFooterSection.jsx`, `TripStoriesPlayerModal.jsx`; lib `lib/buildTripStoryDeck.js`.
+- **Interactive Map (`features/mapa/`):** `HomeMap.jsx`, `MapaView.jsx`, `SpinGlobe.js`, `MiniMapaRuta.jsx`, `MapEmptyState.jsx`, `TripRoster.jsx`, `TripRosterItem.jsx`.
+- **Gamification (`features/gamification/`):** Model `travelerLevel.js`, `achievementDefinitions.js`, `achievementsEngine.js`, `useAchievements.js`, `useLogStats.js`, `countryEmblemsCatalog.js`, `data/countryEmblemsCatalog.json`, `travelAnalytics.js`, `hooks/useTravelAnalytics.js`, `devGodModeSimulation.js`, `useDevGodMode.js`; UI `TravelerHub.jsx`, `TravelerProgress.jsx`, `AchievementsGrid.jsx`, `AchievementCard.jsx`, `TravelStatsDashboard.jsx`, and components `CelebrationQueue.jsx`, `LevelUpModal.jsx`, `CountryEmblem3D.jsx`, `CountryEmblemCard.jsx`, `CountryEmblemGrid.jsx`, `CountryEmblemModal.jsx`, `emblemThemeStyles.js`.
+- **Invitations (`features/invitations/`):** `invitationsService.js`, `useInvitations.js`, `InvitationsList.jsx` (+ tests).
+- **Search (`features/search/`):** `useDebounce.js`, `useSearchHistory.js`, `SearchModal`, `SearchPalette`, `RichResultCard`.
+- **Admin Controls (`features/admin-controls/`):** `operationalFlagsRepository.js`, `operationalLevels.js`, `OperationalControlsSection.jsx` (+ test).
+- **Auth, Profile & Share:** `AuthModal.jsx`, `ProfileModal/ProfileModal.jsx`, `share/index.js`.
+- **Onboarding (Block 2.0, `features/onboarding/`):** `model/useOnboarding.js` (4 atomic steps, `mode` drives residence `same_city` | `same_country` | `different_country`); UI `OnboardingModal.jsx`, `OnboardingStep1.jsx`, `OnboardingStep2.jsx`, `OnboardingStep3.jsx`, `OnboardingStep4.jsx`. Shared helpers: `@shared/ui/components/CityAutocompleteInput.jsx` (single geocoding consumer, 300ms debounce), `@shared/ui/components/CountrySearchSelect.jsx`, `@shared/lib/geo/geoIdentity.js`, `@shared/api/services/mapboxGeocoding.js`. City record contract `{ name, coordinates: [lng, lat], countryCode }` (read via `normalizeCity`).
 
 ### 4.4. Widgets Layer (`src/widgets/`)
-- **Navigation & HUD:** `@widgets/header/ui/Header.jsx` (+ `__tests__`), `MobileTopBar.jsx`, `MapFloatingHud.jsx`, `AvatarButton.jsx`, `@widgets/sidebar/ui/Sidebar.jsx` (+ `__tests__`), `@widgets/userMenu/ui/UserMenuBottomSheet.jsx`
-- **Grids & Stats:** `@widgets/tripGrid/TripGrid.jsx` (+ `TripGrid.test.jsx`), `ui/TripCard.jsx`, `@widgets/travelStats/ui/TravelStatsWidget.jsx` (+ `__tests__`)
+- **Navigation & HUD:** `Header.jsx`, `MobileTopBar.jsx`, `MapFloatingHud.jsx`, `AvatarButton.jsx`, `Sidebar.jsx`, `UserMenuBottomSheet.jsx`.
+- **Grids & Stats:** `TripGrid.jsx`, `TripCard.jsx`, `TravelStatsWidget.jsx`.
 
 ### 4.5. Pages Layer (`src/pages/`)
-- **Dashboard:** `@pages/dashboard/ui/DashboardPage.jsx`, `components/WelcomeBento.jsx`, `components/LogStats.jsx`, `components/BentoTripGrid.jsx` (+ `__tests__`), `components/bentoGridUtils.js`, `components/EmptyDashboardState.jsx`
-- **Trips:** `@pages/trips/ui/TripsPage.jsx`, `components/TripCommandBar.jsx` (+ `__tests__`), `components/GhostEmptyState.jsx`
-- **Landing:** `@pages/landing/ui/LandingPage.jsx`, `components/Hero/HeroSection.jsx`, `components/Hero/InteractiveCardStack.jsx`, `components/BentoFeatures/BentoFeatures.jsx`, `components/NavBar/NavBar.jsx` (+ `__tests__`), `components/Footer.jsx` (+ `Footer.test.jsx`), `lib/mapLandingMockTripToCard.js`
-- **Settings & Legal:** `@pages/settings/ui/SettingsPage.jsx`, `@pages/legal/ui/LegalPage.jsx`
+- **Dashboard:** `DashboardPage.jsx`, `WelcomeBento.jsx`, `BentoTripGrid.jsx`, `EmptyDashboardState.jsx`, `bentoGridUtils.js`.
+- **Trips:** `TripsPage.jsx`, `TripCommandBar.jsx`, `GhostEmptyState.jsx`, `WishlistView.jsx`, `WishlistCountryCard.jsx`, `EmptyWishlistState.jsx`.
+- **Landing:** `LandingPage.jsx`, `HeroSection.jsx`, `InteractiveCardStack.jsx`, `BentoFeatures.jsx`, `NavBar.jsx`, `Footer.jsx`, `mapLandingMockTripToCard.js`.
+- **Settings & Legal:** `SettingsPage.jsx`, `LegalPage.jsx`.
 
 ### 4.6. Shared Layer (`src/shared/`)
-- **API & Firebase:** `@shared/api/services/mapboxGeocoding.js`, `@shared/api/services/external/weatherService.js`, `@shared/api/services/viajes/galeriaService.js`, `@shared/firebase/index.js` (+ `__tests__/firebaseInit.test.js`)
-- **Config & Styles:** `@shared/config/featureFlags.js`, `@shared/config/theme.js`, `@shared/config/styles/index.css`, `@shared/config/styles/mobile-polish.css`
-- **Geo & Utils:** `@shared/lib/geo/mapRoutes.js`, `mapLanguage.js`, `@shared/lib/utils/viajeUtils.js` (+ `viajeUtils.test.js`), `countryUtils.js`, `countryI18n.js`, `imageUtils.js`, `shareUtils.js` (+ `shareUtils.test.js`), `cn.js`, `logger.js`
-- **Hooks:** `@shared/lib/hooks/useActiveParada.js`, `useAppShellComposition.js` (+ `__tests__`), `useAppViewGuards.js`, `useDocumentTitle.js`, `useGaleriaViaje.js`, `useLugarSelectionDraft.js` (+ `__tests__`), `useOperationalFlags.js`, `useViajeCrudHandlers.js` (+ `__tests__`), `useWindowSize.js`
-- **Shared UI:** `@shared/ui/components/BottomSheet/*`, `ConfirmModal/*`, `ErrorBoundary/*`, `GalleryGrid.jsx`, `GalleryUploader.jsx` (+ `test`), `StoryExportTemplate.jsx`, `ShareStoryButton.jsx`, `WorldMapSVG.jsx`, `DocumentaryFlagHero.jsx`, `DashboardSkeleton.jsx`, `Skeletons.jsx`, `PageLoader.jsx`, `PortalDropdown/PortalDropdown.jsx`, `InfoTooltip.jsx`, `OfflineBanner/*`, `PWAUpdatePrompt/*`, `ReadOnlyModeBanner.jsx`, `OperationalMapFallback.jsx`, `MaintenanceScreen.jsx`, `brand/BrandLogo.jsx`, `brand/BrandIsotype.jsx`, `legal/LegalDocumentViewer.jsx`
-
-### 4.7 Onboarding & Geo Identity (Block 2.0 — Iteration 3)
-- **4-step atomic onboarding:** `@features/onboarding/model/useOnboarding.js` (+ `__tests__/useOnboarding.test.js`) clamps `step` to 1–4; `mode` drives residence (`same_city` | `same_country` | `different_country`).
-- **UI steps:** `@features/onboarding/ui/OnboardingModal.jsx`, `OnboardingStep1.jsx` (name + language), `OnboardingStep2.jsx` (origin country/city), `OnboardingStep3.jsx` (residence), `OnboardingStep4.jsx` (summary + dual CTA).
-- **Shared selectors:** `@shared/ui/components/CountrySearchSelect.jsx` (+ `CountrySearchSelect.test.jsx`) and `CityAutocompleteInput.jsx` — searchable, keyboard-friendly, i18n-driven (country names come from `countries` namespace via `countryI18n.js`).
-- **Dropdown scroll & clipping contract:** both selectors render their panel with `absolute top-full left-0 right-0 mt-1 z-50 ... max-h-[200px] overflow-y-auto overscroll-contain touch-pan-y` (44px min item height). `overscroll-contain` is mandatory so list scrolling never propagates to the modal body. Parent wrappers must stay `overflow-visible`; `OnboardingModal.jsx` keeps a dedicated scroll body (`min-h-[440px] pb-32 md:pb-36`) and both selectors call `scrollIntoView({ block: 'center' })` on open. Escape and outside-click always close the panel.
-- **City geocoding:** `CityAutocompleteInput.jsx` debounces 300ms from 2 characters and calls `fetchGeocoding({ minLength: 2, country })` from `@shared/api/services/mapboxGeocoding.js` (which always resolves `{ features: [] }`, honours operational level ≥ 1, caches 60 min and supports `country` scoping). Manual text without a pick falls back to `getCountryCentroid(countryCode)` on blur.
-- **Copy rules:** geo identity always reads "Lugar de origen" / "Residencia actual" (never "Raíces/Base"); no emoji inside CTA strings. Keys live in `common.json` under `onboarding.*` (`originLabel`, `livingInLabel`, `originAndResidenceLabel`, `confirmedSameCity`, `step3ResidenceTitle/Subtitle`, `step4Title/Subtitle`, `registerFirstTrip`, `goToMapFirst`).
-- **Draft seeding:** `@app/layout/AppModalsManager.jsx` (`?new=true`) seeds the editor draft from `residenceCountry → birthCountry → 'ES'`, reusing `baseCity`/`birthCity` coordinates and `getCountryCentroid()` so a new trip starts on the traveler's real location.
-- **Empty map state:** `@features/mapa/ui/MapaView.jsx` shows a charcoal banner with `dashboard:map.geoIdentityMarked` + `dashboard:map.createFirstTrip` when the traveler has geo identity but zero trips, otherwise `MapEmptyState.jsx`.
-- **Reactive identity sync (maps):** `MapaView.jsx` and `HomeMap.jsx` own the identity pins imperatively (`identityMarkersRef` + `mapboxgl.Marker({ element: createPinElement(...) })`) in a single effect keyed on the granular profile slices (`profileBirthCountry`, `profileResidenceCountry`, `profileBirthCity`, `profileBaseCity`), `mapLoaded` and the visited-country list. Previous markers are always removed before rebuilding (no duplicates, released on unmount). **Country paint is declarative only** (`paint={countryFillPaint}` on `<Layer>`); react-map-gl diffs it and calls `setPaintProperty` internally — never call style mutators (`setPaintProperty`, `setLayoutProperty`, `addLayer`…) on a react-map-gl ref, and always attach markers to the **raw Mapbox instance** captured in `onLoad` (`mapInstanceRef` in `MapaView`, `mapRef` in `HomeMap`), because `MapRef` intentionally omits those methods. Country fill priority stays **Conquered `#FF6B35` > Residence `#45B0A8` > Origin `#2C3E50`**. `MapaView` flies to the base/root city only when no trip is focused; `HomeMap` follows the camera policy documented below.
-- **Shared identity primitives:** `@shared/lib/geo/geoIdentity.js` (+ `geoIdentity.test.js`) exports `createPinElement`, `resolveIdentityPins` (unified pin when origin === residence), `deriveResidenceMode`, `IDENTITY_PIN_COLORS` and `normalizeCity`.
-- **City record contract (canonical shape):** `{ name, coordinates: [lng, lat], countryCode }`. `normalizeCity(city, fallbackCountry)` is the ONLY sanctioned way to read `birthCity`/`baseCity`: it tolerates legacy string records (anchors them on `getCountryCentroid(country)`), fills missing/invalid coordinates from the country centroid (neutral `[0, 20]` if unknown) and never mutates the input. `SettingsPage`/`ProfileModal` keep the full object in state and persist it verbatim, so a city picked from the autocomplete keeps its real coordinates (never silently downgraded to a centroid). Both forms also reset the city when the traveller switches to a different country.
-- **Camera policy (dashboard):** `HomeMap.jsx` opens focused on the traveller's base city (`baseCity.coordinates → residenceCountry centroid → birthCountry centroid`) at zoom `3.5` **only while the archive is empty** (`paisesVisitados.length === 0`), guarded by `hasCenteredInitialBaseRef`; with ≥1 trip it restores the fixed world framing (`fitWorld`) and never moves again. Container resizes route through `applyDefaultFraming` so a resize can't steal the base-city reveal. `MapaView` flies to the base/root city only when no trip is focused.
-- **Gamification reward (model only):** `@features/gamification/model/travelerLevel.js` exposes `ONBOARDING_XP_BONUS = 50` and `calculateTotalXP()` (which adds the bonus when `hasCompletedOnboarding`). The "+50 XP" copy in `OnboardingStep4.jsx`/`WelcomeBento.jsx` is aspirational today: no UI consumes `calculateTotalXP` and the Hub stays hidden behind `ENABLE_GAMIFICATION = false`. `local_explorer` is the "Profeta en su Tierra" badge (es) / "Hometown Hero" (en): unlocks at ≥3 domestic trips or ≥10 stops in root/base countries.
-- **Form sync contract:** `@pages/settings/ui/SettingsPage.jsx` and `@features/profile/ui/ProfileModal/ProfileModal.jsx` re-seed their identity form state with a **render-time adjustment** keyed on the profile identity slices only (never on `displayName`/`photoURL`), so background autosaves never clobber an in-progress edit.
-- **Geocoding quota:** `useOnboarding.js` no longer debounces Mapbox queries nor exposes `birthCitySuggestions`/`baseCitySuggestions`; `CityAutocompleteInput.jsx` is the single geocoding consumer (one request per keystroke burst instead of two).
+- **API & Firebase:** `mapboxGeocoding.js`, `weatherService.js`, `galeriaService.js`, `firebase/index.js`.
+- **Config & Styles:** `featureFlags.js`, `theme.js`, `styles/index.css`, `styles/mobile-polish.css`.
+- **Geo & Utils:** `mapRoutes.js`, `mapLanguage.js`, `mapBounds.js`, `placeFeature.js`, `viajeUtils.js`, `countryUtils.js`, `countryI18n.js`, `imageUtils.js`, `shareUtils.js`, `numberUtils.js`, `conquestTheme.js`, `wishlist/wishlistUtils.js`, `cn.js`, `logger.js`.
+- **Hooks:** `useActiveParada`, `useAppShellComposition`, `useAppViewGuards`, `useDocumentTitle`, `useGaleriaViaje`, `useLugarSelectionDraft`, `useOperationalFlags`, `useViajeCrudHandlers`, `useWindowSize`.
+- **Shared UI:** `BottomSheet/*`, `ConfirmModal/*`, `ErrorBoundary/*`, `GalleryGrid.jsx`, `GalleryUploader.jsx`, `StoryExportTemplate.jsx`, `ShareStoryButton.jsx`, `WorldMapSVG.jsx`, `DocumentaryFlagHero.jsx`, `DashboardSkeleton.jsx`, `Skeletons.jsx`, `PageLoader.jsx`, `PortalDropdown`, `InfoTooltip.jsx`, `OfflineBanner/*`, `PWAUpdatePrompt/*`, `ReadOnlyModeBanner.jsx`, `OperationalMapFallback.jsx`, `MaintenanceScreen.jsx`, `CountrySearchSelect.jsx`, `CityAutocompleteInput.jsx`, `brand/BrandLogo.jsx`, `brand/BrandIsotype.jsx`, `legal/LegalDocumentViewer.jsx`.
+- **Dev Tooling (`src/shared/dev/`, gated by `ENABLE_DEV_TOOLS` = `import.meta.env.DEV`):** `ui/DevFloatingMenu.jsx`, `ui/DevLaunchDock.jsx`, `ui/DevSeedControls.jsx`, `seedDevData.js`, `devMenuState.js`, `devGamificationOverride.js`, `ensureDevSession.js`, `mockRichTrips.js`, `mockTravelerData.js`.
 
 ---
 
@@ -128,17 +108,15 @@ Use this exact index to locate files directly without running global `grep` or d
 - **Level 4 — Blackout:** Full app blackout. Router intercepts routes and displays `MaintenanceScreen.jsx`.
 
 ### 5.2 Firestore Control Plane & Founder Recovery
-- **Document Path:** `system/operational_flags` (`level`: 0–4, `app_readonly_mode`: bool, `app_maintenance_mode`: bool). Driven by singleton listener `useOperationalFlags`.
-- **Founder UIDs (`VITE_FOUNDER_UID`):**
-  - *Staging:* `8qWhUsYQBXO3bCiMXen8qiIYAUA2`
-  - *Production:* `9dyI5iXXJRSTwO350Vnv3utZff52`
-- **Level 4 Escape Hatch:** In Blackout mode, if the logged-in UID matches `VITE_FOUNDER_UID`, `MaintenanceScreen.jsx` renders `OperationalControlsSection.jsx` directly so the founder can lower the level back to `0` without needing `/settings`.
-- **Deployment Guardrail:** Never deploy kill-switch changes with hosting-only deploys. Always use `npm run deploy:staging` or `npm run deploy:prod` (`hosting + firestore:rules + storage`).
+- **Document Path:** `system/operational_flags` (`level`: 0–4, `app_readonly_mode`: bool, `app_maintenance_mode`: bool). Driven by singleton listener `useOperationalFlags`. Files: `src/features/admin-controls/api/operationalFlagsRepository.js`, `model/operationalLevels.js`, `ui/OperationalControlsSection.jsx`.
+- **Founder UIDs (`VITE_FOUNDER_UID`):** Staging `8qWhUsYQBXO3bCiMXen8qiIYAUA2`; Production `9dyI5iXXJRSTwO350Vnv3utZff52`. *(Operational identifiers; `firestore.rules` also carries a founder allowlist. Do not add personal commentary.)*
+- **Level 4 Escape Hatch:** In Blackout mode, if the logged-in UID matches `VITE_FOUNDER_UID`, `MaintenanceScreen.jsx` renders `OperationalControlsSection.jsx` directly so the founder can lower the level back to `0`.
+- **Deployment Guardrail:** Never deploy kill-switch changes with hosting-only deploys. Always use `npm run deploy:staging` or `npm run deploy:prod`.
 
 ### 5.3 Permission Failure Quick Check
 If `Missing or insufficient permissions` appears while changing operational level:
 1. Confirm logged-in UID matches `VITE_FOUNDER_UID` for the active environment.
-2. Confirm latest Firestore security rules were deployed to that project (`npm run deploy:staging` / `deploy:prod`).
+2. Confirm latest Firestore security rules were deployed to that project.
 3. Retry the operation from Settings or the Maintenance escape hatch.
 
 ---
@@ -146,20 +124,112 @@ If `Missing or insufficient permissions` appears while changing operational leve
 ## 🚀 6. VERSIONING, PWA CACHE & GIT RELEASE PROTOCOL
 
 ### 6.1 Semantic Versioning & Single Source of Truth (SSOT)
-- **Authority:** `package.json` is the ONLY source of truth for versioning. Never hardcode version strings in config or UI.
-- **Build-Time Injection:** Vite injects `__APP_VERSION__` via `define: { __APP_VERSION__: JSON.stringify(pkg.version) }` in `vite.config.js` (zero runtime cost, zero Firebase reads). Displayed in `SettingsPage.jsx` footer (`settings:footer.appVersion`) with format `"App Version • v{version}"`.
-- **PWA Cache Sync:** Workbox caches in `vite.config.js` are versioned; on version bump, the Service Worker invalidates stale caches and prompts the user via `PWAUpdatePrompt.jsx` (`skipWaiting: false` to respect user agency).
+- **Authority:** `package.json` is the ONLY source of truth for versioning. Never hardcode version strings.
+- **Build-Time Injection:** Vite injects `__APP_VERSION__` via `define`. Displayed in `SettingsPage.jsx` footer as `"App Version • v{version}"`.
+- **PWA Cache Sync:** Workbox caches are versioned; on version bump the Service Worker invalidates stale caches and prompts via `PWAUpdatePrompt.jsx`.
 
 ### 6.2 AI Agent Git Workflow & Release-Please Automation
-Google's **`release-please`** bot (`.github/workflows/release-please.yml`) automates all version bumps, changelogs, and git tags on `main`.
-1. **Branching Mandate:** NEVER work directly on `main`. Always create and work on atomic branches (`feat/*`, `fix/*`, `perf/*`, `chore/*`).
-2. **Conventional Commits:** Commit messages must follow `<type>[optional scope]: <description>`:
-   - `feat(scope): description` ➔ Triggers **MINOR** bump.
-   - `fix(scope): description` ➔ Triggers **PATCH** bump.
-   - `feat!:` or `fix!:` ➔ Triggers **MAJOR** bump.
-   - `chore:`, `refactor:`, `docs:`, `style:`, `perf:` ➔ Non-breaking / maintenance.
-   - *Rule:* One logical change per commit. Never mix features and fixes in a single commit.
-3. **Strict Prohibitions for AI Agents:**
-   - ❌ **NEVER** manually edit `version` in `package.json`.
-   - ❌ **NEVER** manually create or push git tags.
-   - ❌ **NEVER** merge directly to `main` (The Director reviews PRs and performs **Squash-merge** to keep history linear).
+Google's **`release-please`** bot automates version bumps, changelogs and tags on `main`.
+1. **Branching Mandate:** NEVER work directly on `main`; use atomic branches (`feat/*`, `fix/*`, `perf/*`, `chore/*`).
+2. **Conventional Commits:** `feat(scope)` → MINOR, `fix(scope)` → PATCH, `feat!:`/`fix!:` → MAJOR, others → maintenance. One logical change per commit.
+3. **Strict Prohibitions for AI Agents:** ❌ never edit `version` in `package.json`; ❌ never create/push git tags; ❌ never merge to `main` (the Director reviews PRs and squash-merges). The agent also never runs `git commit/push/merge/rebase/reset/checkout` (manual Git; only read-only commands plus an explicitly authorized `git rm`).
+
+---
+
+## 🧩 7. STACK, TYPING & VERIFIED VERSIONS
+- **UI:** React `^19.2.0`, react-dom `^19.2.0`, react-router-dom `^6.30.3`.
+- **Build:** Vite (`npm:rolldown-vite@7.2.5`), `@vitejs/plugin-react ^5.1.1`, `vite-plugin-pwa ^1.2.0`.
+- **Styling:** Tailwind CSS v4 (`tailwindcss ^4.2.4` + `@tailwindcss/postcss ^4.2.4`), CSS-first `@import "tailwindcss";` bridged via `@config` to `tailwind.config.js` (tokens from `theme.js`).
+- **Backend:** Firebase `^12.8.0` (Auth, Firestore, Storage).
+- **Maps:** `mapbox-gl ^3.18.1`, `react-map-gl ^7.1.7`, `d3-geo ^3.1.1`, `topojson-client ^3.1.0`.
+- **Motion:** `framer-motion ^12.29.2`.
+- **i18n:** `i18next ^25.8.14`, `react-i18next ^16.5.6` (13 JSON namespaces `es`/`en`).
+- **Icons:** `lucide-react ^0.563.0`.
+- **Validation:** `zod ^4.3.6` (boundary validation) + JSDoc.
+- **Testing:** Vitest `^4.0.18`, `@playwright/test ^1.41.1`, Testing Library, `@firebase/rules-unit-testing ^5.0.0`.
+- **Language:** **JS/JSX + JSDoc + Zod — NO TypeScript migration** (no `.ts`/`.tsx`, no `tsconfig`).
+- **Repo scale:** **425** tracked files, **60** test/spec files.
+
+---
+
+## 🎚️ 8. FEATURE FLAGS & FREE-BETA CONTRACT
+Snapshot matching `src/shared/config/featureFlags.js` (verbatim):
+
+| Export | Value | Notes |
+| :--- | :---: | :--- |
+| `ENABLE_IMMERSIVE_VIEWER` | `VITE_E2E_ENABLE_IMMERSIVE_VIEWER` | E2E-gated |
+| `ENABLE_DOCUMENTARY_VIEWER` | `true` | Canonical viewer `/trips/:id` |
+| `ENABLE_INVITATIONS` | `VITE_E2E_ENABLE_INVITATIONS` | E2E-gated |
+| `ENABLE_GAMIFICATION` | `true` | Gamification 2.0 / Hub |
+| `ENABLE_WEATHER_API` | `false` | Weather API off |
+| `ENABLE_ONBOARDING` | `true` | Onboarding |
+| `ENABLE_TRIPS_LIST_VIEW` | `true` | List view + filters |
+| `ENABLE_TRAVEL_STATS` | `true` | Deep stats |
+| `ENABLE_WISHLIST` | `true` | Wishlist / Bucket List |
+| `ENABLE_MONETIZATION` | `false` | **Frozen (Hobby / 100% Free)** |
+| `ENABLE_DEV_TOOLS` | `import.meta.env.DEV` | Dev-only |
+
+`ENABLE_WISHLIST` and `ENABLE_MONETIZATION` are both standalone exports and members of the `FEATURE_FLAGS` object.
+
+**Free-beta UI contract:** While `ENABLE_MONETIZATION = false`, there must be **NO** `"Próximamente"` payment banners, disabled purchase buttons, or locked paywalls (`Keeptrip Pro` / `Trip Pass`). Do not wire payment gateways, subscriptions, ads, or affiliate links.
+
+---
+
+## 🏅 9. GAMIFICATION 2.0 (BLOCK 3.1)
+- **195** UN sovereign country emblems rendered as GIS 3D emblems, generated at build-time by `scripts/build-country-emblems.mjs` into `countryEmblemsCatalog.json` (Natural Earth + OSM microstates, `d3-geo` Mercator fit-extent).
+- **53** badges in `achievementDefinitions.js` with **dual architecture** (`milestone` one-off + `tiered` 4-step), tiers bronze→diamond, XP rewards, legacy badge ID preservation.
+- **Conquest Color** Level-3 perk: `@shared/lib/utils/conquestTheme.js` exposes `CONQUEST_COLOR_THEMES`, `resolveConquestColor`, `CONQUEST_COLOR_UNLOCK_LEVEL/XP`, `isConquestColorUnlocked`; consumed by `travelerLevel.js` and `useAchievements.js`.
+- Traveler Hub lives at `/hub` (enabled when `ENABLE_TRAVEL_STATS || ENABLE_GAMIFICATION`).
+
+---
+
+## 🛡️ 10. SECURITY RULES (VERIFIED ON DISK)
+
+### `firestore.rules` (rules_version = '2')
+- `system/operational_flags`: read public; write only for the founder allowlist.
+- `usuarios/{userId}`: read/write only for the owner (`request.auth.uid == userId`).
+- `usuarios/{userId}/viajes/{viajeId}`: read if owner OR `sharedWith` includes the UID OR an accepted invitation exists; create only by the owner (with `ownerId == auth.uid`); delete only the owner; update by the owner OR (shared collaborator changing only `sharedWith`). Nested trip collections follow parent access.
+- `invitations/{invId}`: create if authenticated; read/update/delete if authenticated and the ID matches the UID suffix or the user is inviter/invitee.
+- `paises_info/{paisCode}`: read if authenticated.
+- Default catch-all: **deny**.
+
+### `storage.rules` (rules_version = '2')
+- Default: deny all except explicit paths.
+- `usuarios/{userId}/**`: **owner-only** — read, create/update and delete restricted to the owner; uploads must be `image/*` and ≤ 5 MB.
+- `curated/**`: publicly readable; writable only by a curation admin (Firestore `admins/{uid}`) and must be a valid image.
+
+---
+
+## 🌍 11. ENVIRONMENTS
+- **Local:** Firebase Emulators (Auth / Firestore / Storage) — `VITE_USE_EMULATORS=true`.
+- **Staging:** `keeptrip-app-staging` (real Firebase, persistent data) — `npm run dev:staging`.
+- **Default / prod:** `keeptrip-app-b06b3`. See `docs/flujo-entornos.md`.
+
+---
+
+## ✍️ 12. BRAND & COPY GUARDRAILS
+- **Forbidden user-facing copy:** `"Bitácora"`, `"Pasaporte"`, `"Sellos"`.
+- **Use instead:** `"Viajes / Historias / Aventuras"`, `"Traveler Hub / Perfil"`, `"Emblemas / Insignias / Logros"`, neutral Spanish "tú" (*Claridad Evocativa*).
+- The legacy internal folder `src/assets/sellos/` is an internal path and MUST NOT be renamed during unrelated tasks (the ban applies to user-facing copy, not historical file paths).
+
+---
+
+## 🎨 13. VISUAL TOKENS SUMMARY (cross-ref `docs/Sistema_Visual_Base_Keeptrip.md`)
+- `#FF6B35` (Atomic Tangerine, CTA), `#45B0A8` (Muted Teal), `#2C3E50` (Charcoal Blue), `#F8FAFC` (Slate 50 bg), `#FFFFFF` (surface), `#E2E8F0` (borders).
+- Glassmorphism (`backdrop-filter: blur(12px)`) strictly on fixed floating bars only.
+- No Serif fonts: `Plus Jakarta Sans` (headings), `Inter` (body), `JetBrains Mono` (metrics).
+
+---
+
+## 🧹 14. ESLINT BASELINE & VERIFICATION
+- Full `npm run lint` currently fails on **pre-existing** debt (`37` errors / `7` warnings in files outside the active milestone). Do not fix unrelated lint debt inside a scoped task.
+- Verify scoped edits with targeted `npx eslint <changed-files>` + `npm run build`. A real `npm run verify` (lint + i18n parity + anti-copy grep + relative-import scan) is planned for **Etapa A.4** (not yet implemented).
+
+---
+
+## 🔗 15. RELATED DOCUMENTATION
+- `.clinerules`, `CLAUDE.md`, `README.md`
+- `docs/FEATURE_STATUS.md`, `docs/flujo-entornos.md`
+- `docs/Sistema_Visual_Base_Keeptrip.md`, `docs/guia_de_marca_y_tono_de_voz.md`
+- `docs/Unified Kill Switch & Cost-Security Architecture.md`
+- `memory-bank/` — persistent repo context (6 files)

@@ -18,8 +18,6 @@ dist/
 
 # --- Performance Audits, Logs & Test Outputs ---
 lighthouse-report.json
-analyze_lh.cjs
-analyze_lh_v2.cjs
 lint_output.txt
 lint_results_*.txt
 test_output*.txt
@@ -31,8 +29,7 @@ playwright-report/
 test-results/
 .playwright/
 
-# --- Massive Vector Maps (Hundreds of SVG DOM nodes) ---
-public/world-map-blank.svg
+# --- Massive Vector Maps (Live asset kept in repo, masked from LLM context) ---
 public/world-map-blank.opt.svg
 
 # --- Binary Multimedia Files (Non-parseable by LLM) ---

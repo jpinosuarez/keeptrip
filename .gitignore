@@ -25,16 +25,24 @@ test-results/**/*.json
 .last-run.json
 playwright-report/
 
+# Generated lint / test output artifacts
+lint_output.txt
+lint_results_*.txt
+test_output*.txt
+
 # Firebase Emulator & Local Debug Artifacts
 firestore-debug.log
 .emulator-data/
-*.log
+.firebase/
+.firebase-temp-*.json
+.tmp-staging.rules
 
 # Lighthouse local artifacts
 .lighthouse-temp/
 .lighthouse-temp-*/
 .lighthouse-profile-*/
 lighthouse/
+lighthouse-report.json
 
 # Editor directories and files
 .vscode/*

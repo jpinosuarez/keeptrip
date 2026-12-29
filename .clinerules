@@ -1,14 +1,15 @@
 # ==============================================================================
 # KEEPTRIP - CLINE OPERATIONAL RULES & ENGINEERING GUARDRAILS (.clinerules)
 # ==============================================================================
-# Purpose: Govern AI agent behavior, enforce surgical non-breaking modifications,
-# protect FSD architecture, guarantee design consistency, and minimize token
-# consumption across all Roadmap v2.0 milestones.
+# Purpose: Govern AI agent behavior under the JPS — Web & Data Studio standard:
+# enforce surgical non-breaking modifications, protect FSD architecture, guarantee
+# design consistency, minimize token consumption, keep Git history manual.
 # ==============================================================================
 
 ## 1. REPOSITORY LANGUAGE & CODING STANDARDS
 - **Codebase Language:** All source code, identifiers (functions, variables, components, hooks), configuration files, code comments, tests, git branch names, and commit messages MUST be written strictly in **English**.
 - **User-Facing Copy & i18n:** User-facing strings must NEVER be hardcoded in JSX. Always use the `useTranslation()` hook with modular translation keys stored in `src/i18n/locales/` (defaulting to Spanish `es` and English `en`).
+- **Typing Policy (JS/JSX + JSDoc + Zod):** The codebase is **JavaScript/JSX**, never TypeScript. Do NOT introduce `.ts`/`.tsx` files, a `tsconfig`, or a TypeScript migration. Express contracts with **JSDoc** and validate runtime data at boundaries with **Zod** (`zod ^4.3.6`). ESLint is JS-only.
 
 ---
 
@@ -21,6 +22,10 @@
 
 ## 3. MANDATORY 3-PHASE PROTOCOL (PLAN ➔ AUDIT ➔ ACT)
 For every single task, you must strictly follow this lifecycle:
+
+### Phase 0: EXECUTIVE SUMMARY (before & after)
+- Before acting, write a **3–4 line executive summary**: what the task solves, which contract/rule it affects, and what risk it avoids.
+- After acting, write an equally brief summary of what changed and how it was verified.
 
 ### Phase 1: PLAN MODE (Read-only analysis & scoping)
 - **DO NOT MODIFY OR CREATE CODE** in your initial turn.
@@ -40,6 +45,15 @@ For every single task, you must strictly follow this lifecycle:
 - Execute the minimal required modifications only after explicit user approval.
 - Strictly adhere to FSD hierarchy, path aliases, visual design tokens, and spacing rules.
 - Execute ONLY the targeted unit test corresponding to the modified files.
+
+### Execution Hygiene (atomic, pinned, zero-truncation)
+1. **Atomic batches:** Touch **3–5 files max** per act turn. Never sprawl across unrelated files.
+2. **Context Pinning:** Read only the explicit paths named by the user (or mapped in `docs/AI_AGENT_CONTEXT.md`); never scan the whole repo blindly.
+3. **Zero-Truncation:** When writing/rewriting files, output the **complete file** — no `// ... existing code`, no placeholders, no `TODO`. If it does not fit safely, split into numbered sub-batches.
+
+### Strict Git Prohibition
+- **NEVER** run `git commit`, `git push`, `git merge`, `git rebase`, `git reset`, or `git checkout`, and NEVER touch `main`.
+- Commits and PRs are **manual** (the Director reviews and squash-merges). Cline may use only read-only Git (`git status`, `git diff`, `git log`, `git branch --show-current`, `git ls-files`), plus a specific `git rm` ONLY when the user explicitly authorizes a cleanup deletion.
 
 ---
 
@@ -88,7 +102,10 @@ All generated interfaces must strictly comply with the Keeptrip Visual System:
 - **Touch Targets:** Minimum interactive touch target of **44x44px** on all clickable elements.
 - **Primary CTAs:** `min-width: 240px` on primary mobile actions.
 - **Fluid Layouts:** Enforce CSS `min()` formulas (e.g., `width: min(100%, 420px);`).
-- **NO HORIZONTAL SCROLL:** Horizontal layout overflow on mobile screens (viewport widths down to 360px) is considered a critical P0 defect.
+- **NO HORIZONTAL SCROLL:** Horizontal layout overflow on mobile screens (viewport widths from 360px to 414px) is a critical P0 defect.
+- **Interaction Affordance:** Every tappable surface uses `active:scale-[0.98]` for tactile feedback (never below a 44x44px hit area).
+- **Iconography:** Use `lucide-react` exclusively with `strokeWidth={2}` (clean, vector line style). No emoji as UI icons.
+- **Country Emblems:** Use the `CountryEmblem3D` component for country emblems/badges (195 GIS 3D emblems). Do not roll ad-hoc SVG flags.
 - **Design Mindset:** Apply `/audit` (visual hierarchy), `/polish` (vertical rhythm), and `/distill` (strip decorative clutter).
 
 ---
@@ -105,6 +122,10 @@ The voice of Keeptrip is "The Prepared and Enthusiastic Travel Companion". Neutr
 
 ### ✅ Approved Domain Terms:
 - Trips, Stories, Adventures, Routes, Stops, Destinations, Explorer, Traveler Hub, Country Emblems, Badges, Vault.
+- **Spanish UI copy:** "Viajes / Historias / Aventuras", "Traveler Hub / Perfil", "Emblemas / Insignias / Logros", neutral "tú" (Claridad Evocativa).
+
+### 📁 Legacy Internal Folder Names (Do NOT rename)
+- Legacy identifiers that survive only in folder/path names (e.g. `src/assets/sellos/`) are internal and MUST NOT be renamed during unrelated tasks. The domain-vocabulary ban applies strictly to **user-facing copy**, not to historical file paths.
 
 ---
 
@@ -124,3 +145,27 @@ To protect context window limits and avoid massive log dumps:
 - **Firestore Safety:** Never perform unindexed mass queries. For global platform counters and analytics, read exclusively from aggregated summary documents (`_system/metrics_summary`). Enforce tenant security via `firestore.rules`.
 - **Firebase Storage & Paywall:** Intercept uploads on the client side (`useEdicionGalleryManager.js`) BEFORE initiating byte transfer if a Free tier quota is exceeded.
 - **Mapbox & WebGL:** Pause animation loops (`requestAnimationFrame` in `SpinGlobe.js`) and unmount WebGL canvases whenever the map is off-screen or full-screen modals are active.
+
+---
+
+## 9. STACK & TYPING POLICY (JPS — WEB & DATA STUDIO)
+- **Stack (verify versions against `package.json`):** React `^19.2.0` + Vite (`rolldown-vite@7.2.5`) + Tailwind CSS v4 (`^4.2.4`, CSS-first `@import "tailwindcss"` in `src/shared/config/styles/index.css`, bridged via `@config "../../../../tailwind.config.js"` to the token config that reads `theme.js`) + Firebase `^12.8.0` + Zod `^4.3.6` + Feature-Sliced Design.
+- **Language:** JS/JSX + JSDoc + Zod. **NO TypeScript migration** (no `.ts`/`.tsx`, no `tsconfig`, no type-aware lint).
+
+---
+
+## 10. PRODUCT MODE — HOBBY / 100% FREE VALIDATION
+- Keeptrip runs in **Hobby / 100% Free validation mode** until explicit product sign-off.
+- `ENABLE_MONETIZATION = false` (in `src/shared/config/featureFlags.js`) is FROZEN. Do NOT wire payment gateways, subscriptions, ads, or affiliate/referral links. Cost-safety (Kill Switch, quotas) is a hard requirement.
+
+---
+
+## 11. PERSISTENT REPO CONTEXT (`memory-bank/`)
+- The canonical persistent project memory lives in `memory-bank/` (product, architecture, decisions, roadmap). Treat it as the first stop for durable context.
+- ✅ `memory-bank/` was established in Sub-batch A.1c (6 files); it is the current source of durable context alongside `docs/AI_AGENT_CONTEXT.md`.
+
+---
+
+## 12. ESLINT BASELINE & VERIFICATION
+- The full `npm run lint` currently fails on **pre-existing technical debt** (≈37 errors / 7 warnings in files outside the active milestone, e.g. React Compiler `preserve-manual-memoization` and `no-unused-vars`). Do NOT "fix" unrelated lint debt inside a scoped task.
+- Verify code edits with **targeted** `npx eslint <changed-files>` and `npm run build`. Full-repo `npm run lint` cleanup (and a real `npm run verify`) is planned for **Etapa A.4**.
