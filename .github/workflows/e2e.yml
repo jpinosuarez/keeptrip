@@ -16,10 +16,11 @@ jobs:
         with:
           node-version: '22'
       - name: Setup Java (required by Firebase Emulators)
-        uses: actions/setup-java@v4
+        # firebase-tools v16+ requires JDK 25+ for emulators.
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '25'
       - name: Install dependencies
         run: npm ci
       - name: Install Playwright browsers
@@ -27,7 +28,8 @@ jobs:
       - name: Run unit tests (no emulator needed)
         run: npm run test:unit
       - name: Install Firebase CLI
-        run: npm i -g firebase-tools@latest
+        # Pin firebase-tools so future major bumps do not break unrelated PRs.
+        run: npm i -g firebase-tools@16.0.1
       - name: Run Firestore rules tests + Playwright E2E with emulators
         # emulators:exec ensures emulators are running before tests start
         env:
