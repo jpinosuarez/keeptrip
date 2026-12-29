@@ -7,7 +7,7 @@
 ## 🧭 0. EXTERNAL KNOWLEDGE & SOURCE OF TRUTH
 - **Operational Guardrails:** Enforced by `.clinerules`, `CLAUDE.md` and `.clineignore`.
 - **Feature Inventory & Roadmap:** `docs/FEATURE_STATUS.md`.
-- **Persistent Repo Context:** `memory-bank/` *(will be created in Sub-batch A.1c)*. Until it lands, this file and `.clinerules` remain the source of truth.
+- **Persistent Repo Context:** `memory-bank/` (6 files: `projectbrief`, `productContext`, `systemPatterns`, `techContext`, `activeContext`, `progress`). Treat it as the first stop for durable context.
 - **Product & Brand Specs (`docs/`):** Consult `docs/Sistema_Visual_Base_Keeptrip.md`, `docs/guia_de_marca_y_tono_de_voz.md`, `docs/AUTO_TITLE_SPEC.md`, `docs/MAPBOX_MAP_CONFIG.md`, `docs/MAPBOX_SECURITY.md`, `docs/IOS_SAFE_AREA.md`, `docs/LIGHTHOUSE_PROTOCOL.md`, `docs/flujo-entornos.md`, and `docs/Unified Kill Switch & Cost-Security Architecture.md` when working on their respective domains.
 
 ---
@@ -148,7 +148,7 @@ Google's **`release-please`** bot automates version bumps, changelogs and tags o
 - **Validation:** `zod ^4.3.6` (boundary validation) + JSDoc.
 - **Testing:** Vitest `^4.0.18`, `@playwright/test ^1.41.1`, Testing Library, `@firebase/rules-unit-testing ^5.0.0`.
 - **Language:** **JS/JSX + JSDoc + Zod — NO TypeScript migration** (no `.ts`/`.tsx`, no `tsconfig`).
-- **Repo scale:** **419** tracked files, **60** test/spec files.
+- **Repo scale:** **425** tracked files, **60** test/spec files.
 
 ---
 
@@ -232,4 +232,4 @@ Snapshot matching `src/shared/config/featureFlags.js` (verbatim):
 - `docs/FEATURE_STATUS.md`, `docs/flujo-entornos.md`
 - `docs/Sistema_Visual_Base_Keeptrip.md`, `docs/guia_de_marca_y_tono_de_voz.md`
 - `docs/Unified Kill Switch & Cost-Security Architecture.md`
-- `memory-bank/` *(coming in Sub-batch A.1c)*
+- `memory-bank/` — persistent repo context (6 files)

@@ -41,8 +41,8 @@
 
 - **`A.1a` — Completado (commit `58db46c`):** limpieza de 16 artefactos rastreados (raíz), `.gitignore`/`.clineignore` endurecidos, `ENABLE_WISHLIST` + `ENABLE_MONETIZATION = false` añadidos en `featureFlags.js`.
 - **`A.1b-1` — Completado (commit `b8f5f13`):** `.clinerules`, `CLAUDE.md` y `README.md` alineados al estándar JPS.
-- **`A.1b-2` — Completado (este lote):** `docs/AI_AGENT_CONTEXT.md` y `docs/FEATURE_STATUS.md`.
-- **`A.1c` — Próximo en esta rama:** creación de `memory-bank/` (6 archivos).
+- **`A.1b-2` — Completado (commit `55f3254`):** `docs/AI_AGENT_CONTEXT.md` y `docs/FEATURE_STATUS.md`.
+- **`A.1c` — Completado:** `memory-bank/` (6 archivos) — `A.1c-1` (`73b5b97`) y `A.1c-2` (`fdc888f`); limpieza final de notas `A.1c` en este commit de polish (pre-PR).
 - **`A.2` — Próximo tras merge:** fix raíz de cierres de sesión en `AuthContext.jsx`.
 - **`A.3` — Siguiente:** fix botón *Cancelar* en `EdicionModal.jsx`.
 - **`A.4` — Siguiente:** `<EmptyState />` unificado, fix `/map` con solo Wishlist, paridad de ancho/estilo en la barra de filtros de `/trips`, `npm run verify` (lint + paridad de 13 JSON `es`/`en` + grep anti-copy prohibido + imports relativos profundos), 3 botones rápidos en `DevFloatingMenu` y remediación de la deuda ESLint previa (`37` errores / `7` warnings).

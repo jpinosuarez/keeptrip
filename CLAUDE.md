@@ -1,6 +1,6 @@
 # CLAUDE.md — Guía operativa para agentes AI (Keeptrip)
 
-> Fuente de verdad principal: **`.clinerules`**. Memoria persistente del repo: **`memory-bank/`** *(se creará en el Sub-lote A.1c)*. Este archivo es un resumen de alta señal; no duplica `.clinerules`.
+> Fuente de verdad principal: **`.clinerules`**. Memoria persistente del repo: **`memory-bank/`**. Este archivo es un resumen de alta señal; no duplica `.clinerules`.
 
 ## Contexto de producto
 - **Keeptrip** es un **Archivo Digital Moderno de Viajes** (PWA) para viajeros: centraliza rutas, fotos, sensaciones y recuerdos en un archivo emocional y hermoso, superando las galerías de fotos planas.

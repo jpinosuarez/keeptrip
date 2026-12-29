@@ -14,7 +14,7 @@
 - **Wishlist / Bucket List:** countries and cities you dream of visiting.
 - **Internationalisation:** Spanish (`es`) and English (`en`) across 13 modular namespaces.
 - **Unified Cost-Security Kill Switch (L0–L4):** operational levels from soft-kill (geocoding) to full blackout.
-- **Scale of the repo:** ~419 tracked files and ~60 test/spec files.
+- **Scale of the repo:** ~425 tracked files and ~60 test/spec files.
 
 ## Tech Stack
 
@@ -120,4 +120,4 @@ Layers flow strictly downward: `app → pages → widgets → features → entit
 - `docs/guia_de_marca_y_tono_de_voz.md` — brand voice & UX writing.
 - `docs/Sistema_Visual_Base_Keeptrip.md` — visual system.
 - `docs/Unified Kill Switch & Cost-Security Architecture.md` — L0–L4 kill switch.
-- `memory-bank/` — persistent repo context *(coming in Sub-batch A.1c)*.
+- `memory-bank/` — persistent repo context (product, architecture, decisions, roadmap).

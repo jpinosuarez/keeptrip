@@ -162,7 +162,7 @@ To protect context window limits and avoid massive log dumps:
 
 ## 11. PERSISTENT REPO CONTEXT (`memory-bank/`)
 - The canonical persistent project memory lives in `memory-bank/` (product, architecture, decisions, roadmap). Treat it as the first stop for durable context.
-- ⚠️ `memory-bank/` will be created in **Sub-batch A.1c**; until it lands, `docs/AI_AGENT_CONTEXT.md` and this file remain the source of truth.
+- ✅ `memory-bank/` was established in Sub-batch A.1c (6 files); it is the current source of durable context alongside `docs/AI_AGENT_CONTEXT.md`.
 
 ---
 
