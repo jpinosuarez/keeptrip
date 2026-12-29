@@ -74,6 +74,16 @@
       "seeded": "Demo loaded. Opening the trips dashboard...",
       "error": "Could not complete the action.",
       "onlyDev": "DEV environment only"
+    },
+    "memory": {
+      "title": "Time Capsule (3.2)",
+      "auto": "Auto",
+      "exactDay": "Exact Day",
+      "sameMonth": "Same Month",
+      "food": "Flavors",
+      "view": "Postcards",
+      "favorite": "Favorite",
+      "resetSeen": "Reset \"Seen today\""
     }
   }
 }

@@ -113,6 +113,21 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "pause": "Pausar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "memory": {
+      "badgeExact_one": "Un día como hoy · hace {{count}} año",
+      "badgeExact_other": "Un día como hoy · hace {{count}} años",
+      "badgeMonth_one": "Este mes · hace {{count}} año",
+      "badgeMonth_other": "Este mes · hace {{count}} años",
+      "badgeThematic": "Cápsula del tiempo",
+      "featuredStop": "Recuerdo destacado",
+      "trilogyTitle": "La Trilogía del Recuerdo",
+      "topFoodLabel": "Mejor Sabor",
+      "topViewLabel": "Mejor Postal",
+      "topTipLabel": "Momento Inolvidable",
+      "closingTitle": "Sigue reviviendo esta aventura",
+      "openFullTrip": "Abrir crónica completa",
+      "replayStory": "Volver a ver"
+    }
   }
 }

@@ -18,6 +18,28 @@
   "nextLevelProgress": "· {{remaining}} {{countryWord}} to {{level}}",
   "viewAllTripSummary": "View all trips from your summary",
   "countryFallback": "Country",
+  "memoryCapsule": {
+    "badges": {
+      "exactDay_one": "{{count}} YEAR AGO · ON THIS DAY",
+      "exactDay_other": "{{count}} YEARS AGO · ON THIS DAY",
+      "sameMonth_one": "{{count}} YEAR AGO · THIS MONTH",
+      "sameMonth_other": "{{count}} YEARS AGO · THIS MONTH",
+      "thematic_food": "TIME CAPSULE · FLAVORS",
+      "thematic_view": "TIME CAPSULE · POSTCARDS",
+      "thematic_favorite_stop": "TIME CAPSULE · FAVORITE SPOT",
+      "thematic_companions": "TIME CAPSULE · COMPANIONS",
+      "thematic_highlight": "TIME CAPSULE · MEMORY"
+    },
+    "reliveStory": "Relive Story",
+    "reliveAgain": "Watch Story Again",
+    "openTrip": "Open trip",
+    "shuffleTooltip": "Discover another memory",
+    "newTripCompact": "Log trip",
+    "aria": {
+      "ring": "Open the time capsule of {{title}}",
+      "shuffle": "Discover another memory"
+    }
+  },
   "stats": {
     "tripSummary": "Trip summary",
     "worldExploredPercentage": "World explored",

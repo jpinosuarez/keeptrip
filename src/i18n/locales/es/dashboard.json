@@ -18,6 +18,28 @@
   "nextLevelProgress": "· {{remaining}} {{countryWord}} para {{level}}",
   "viewAllTripSummary": "Ver todos los viajes desde tu resumen",
   "countryFallback": "País",
+  "memoryCapsule": {
+    "badges": {
+      "exactDay_one": "HACE {{count}} AÑO · UN DÍA COMO HOY",
+      "exactDay_other": "HACE {{count}} AÑOS · UN DÍA COMO HOY",
+      "sameMonth_one": "HACE {{count}} AÑO · EN ESTE MES",
+      "sameMonth_other": "HACE {{count}} AÑOS · EN ESTE MES",
+      "thematic_food": "CÁPSULA DEL TIEMPO · SABORES",
+      "thematic_view": "CÁPSULA DEL TIEMPO · POSTALES",
+      "thematic_favorite_stop": "CÁPSULA DEL TIEMPO · RINCÓN FAVORITO",
+      "thematic_companions": "CÁPSULA DEL TIEMPO · COMPAÑEROS",
+      "thematic_highlight": "CÁPSULA DEL TIEMPO · RECUERDO"
+    },
+    "reliveStory": "Revivir Story",
+    "reliveAgain": "Volver a ver Story",
+    "openTrip": "Abrir viaje",
+    "shuffleTooltip": "Descubrir otro recuerdo",
+    "newTripCompact": "Registrar viaje",
+    "aria": {
+      "ring": "Abrir la cápsula del tiempo de {{title}}",
+      "shuffle": "Descubrir otro recuerdo"
+    }
+  },
   "stats": {
     "tripSummary": "Resumen de viajes",
     "worldExploredPercentage": "Mundo explorado",

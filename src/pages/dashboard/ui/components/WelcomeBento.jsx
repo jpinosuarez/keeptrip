@@ -6,8 +6,16 @@ import { motion as Motion } from 'framer-motion';
 import { useAuth } from '@app/providers/AuthContext';
 import { CountryFlag } from '@shared/ui/components/CountryFlag';
 import { getLocalizedCountryName } from '@shared/lib/utils/countryI18n';
+import MemoryCapsuleTrigger from './MemoryCapsuleTrigger';
 
-const WelcomeBento = ({ name, isNewTraveler, onNewTrip }) => {
+const WelcomeBento = ({
+  name,
+  isNewTraveler,
+  onNewTrip,
+  memoryEnabled = false,
+  memory = null,
+  onOpenMemoryTrip = null,
+}) => {
   const { t, i18n } = useTranslation('dashboard');
   const [, setSearchParams] = useSearchParams();
   const { userProfile } = useAuth() || {};
@@ -104,6 +112,19 @@ const WelcomeBento = ({ name, isNewTraveler, onNewTrip }) => {
                 <span>{t('onboarding.setupRootsCta', 'Configurar mi origen y residencia (+50 XP)')}</span>
               </button>
             )}
+
+            {/* Compact "Registrar viaje" action — always reachable for returning travelers */}
+            {!isNewTraveler && memoryEnabled && memory?.capsule && (
+              <button
+                type="button"
+                onClick={onNewTrip}
+                data-testid="welcome-add-trip-compact"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-atomicTangerine/10 border border-atomicTangerine/30 text-atomicTangerine text-xs font-black hover:bg-atomicTangerine/20 transition-all cursor-pointer font-heading min-h-[44px] whitespace-nowrap"
+              >
+                <Compass size={13} />
+                <span>{t('memoryCapsule.newTripCompact', 'Registrar viaje')}</span>
+              </button>
+            )}
           </div>
           {isNewTraveler ? (
             /* ── Aspirational Empty State: Premium editorial magazine feel ── */
@@ -127,6 +148,18 @@ const WelcomeBento = ({ name, isNewTraveler, onNewTrip }) => {
                 {t('welcome.aspirationalCtaLabel')}
               </Motion.button>
             </Motion.div>
+          ) : memoryEnabled && memory?.capsule ? (
+            /* ── Returning Traveler with a Memory Capsule: Story Ring card ── */
+            <MemoryCapsuleTrigger
+              capsule={memory.capsule}
+              isSeenToday={memory.isSeenToday}
+              totalCandidates={memory.totalCandidates}
+              isLoadingStoryPhotos={memory.isLoadingStoryPhotos}
+              onOpenStory={memory.openMemoryStory}
+              onShuffle={memory.shuffleMemory}
+              onOpenTrip={() => onOpenMemoryTrip?.(memory.capsule.tripViewerUrl)}
+              className="mt-1"
+            />
           ) : (
             /* ── Returning Traveler: Clean subtitle, no gamification clutter ── */
             <p className="m-0 mt-0 text-[clamp(0.88rem,0.98vw,0.95rem)] font-medium text-text-secondary leading-relaxed font-body">{t('welcomeSubtitle')}</p>

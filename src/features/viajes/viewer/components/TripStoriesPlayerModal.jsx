@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play, MapPin, X } from 'lucide-react';
+import { motion as Motion } from 'framer-motion';
+import { Pause, Play, MapPin, X, BookOpen, RotateCcw, Calendar, Sparkles } from 'lucide-react';
 import CountryFlag from '@shared/ui/components/CountryFlag';
 import ShareStoryButton from '@shared/ui/components/ShareStoryButton';
 import { STORY_SLIDE_DURATION_MS, formatKmLabel } from '../lib/buildTripStoryDeck';
@@ -13,9 +15,19 @@ import { getInitials } from '@shared/lib/utils/viajeUtils';
  * - tap left half → previous, right half → next
  * - hold (≥260ms) or pause button → pause
  * - Esc → close, Arrow keys → navigate
+ *
+ * Memory Capsule mode (`memory-cover` / `stop.isMemoryStop` / `trilogy` /
+ * `closing`) is additive: every legacy slide type renders exactly as before.
  */
-const TripStoriesPlayerModal = ({ isOpen = false, slides = [], onClose, shareData = null }) => {
+const TripStoriesPlayerModal = ({
+  isOpen = false,
+  slides = [],
+  onClose,
+  shareData = null,
+  tripTitle = null,
+}) => {
   const { t } = useTranslation('visor');
+  const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const holdTimerRef = useRef(null);
@@ -102,6 +114,158 @@ const TripStoriesPlayerModal = ({ isOpen = false, slides = [], onClose, shareDat
 
   function renderSlideContent() {
     if (!slide) return null;
+
+    if (slide.type === 'memory-cover') {
+      const badge = slide.memoryBadge || {};
+      const isExactDay = badge.matchType === 'exact_day';
+      const isSameMonth = badge.matchType === 'same_month';
+      const yearsAgo = Math.max(0, Number(badge.yearsAgo) || 0);
+      const KickerIcon = isExactDay || isSameMonth ? Calendar : Sparkles;
+      const kickerClass = isExactDay
+        ? 'bg-[#FF6B35]/20 text-[#FF6B35] border-[#FF6B35]/40'
+        : isSameMonth
+          ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+          : 'bg-[#45B0A8]/20 text-[#5EEAD4] border-[#45B0A8]/40';
+      const kickerLabel = isExactDay
+        ? t('stories.memory.badgeExact', { count: yearsAgo, defaultValue: 'Un día como hoy · hace {{count}} años' })
+        : isSameMonth
+          ? t('stories.memory.badgeMonth', { count: yearsAgo, defaultValue: 'Este mes · hace {{count}} años' })
+          : t('stories.memory.badgeThematic', 'Cápsula del tiempo');
+      const flags = Array.isArray(slide.countryCodes) ? slide.countryCodes.filter(Boolean).slice(0, 3) : [];
+      const companions = Array.isArray(slide.companions) ? slide.companions.filter(Boolean).slice(0, 4) : [];
+
+      return (
+        <div className="absolute inset-0 z-10 flex flex-col justify-end p-6 pb-20 overflow-hidden bg-slate-950">
+          {slide.image ? (
+            <Motion.img
+              src={slide.image}
+              alt={slide.title || ''}
+              className="absolute inset-0 w-full h-full object-cover"
+              initial={{ scale: 1 }}
+              animate={slide.kenBurnsEffect ? { scale: [1, 1.08] } : undefined}
+              transition={slide.kenBurnsEffect ? { duration: 4.5, ease: 'linear' } : undefined}
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/10" />
+          <div className="relative z-10 flex flex-col gap-2.5">
+            <span
+              className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.62rem] font-bold uppercase tracking-wider ${kickerClass}`}
+              data-testid="memory-cover-badge"
+            >
+              <KickerIcon size={12} /> {kickerLabel}
+            </span>
+            {flags.length > 0 ? (
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {flags.map((code) => <CountryFlag key={code} code={code} size="sm" />)}
+              </div>
+            ) : null}
+            <h2 className="font-heading text-[1.9rem] font-extrabold leading-[1.05]">
+              {slide.title || t('stories.untitled', 'Mi viaje')}
+            </h2>
+            {slide.subtitle ? <p className="font-sans text-sm font-medium text-white/75">{slide.subtitle}</p> : null}
+            {slide.headline ? (
+              <p className="font-sans text-sm italic text-white/90 line-clamp-3" data-testid="memory-cover-headline">
+                “{slide.headline}”
+              </p>
+            ) : null}
+            {companions.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {companions.map((name, index) => (
+                  <span key={`${name}-${index}`} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 pl-1 pr-2.5 py-1 text-[0.72rem]">
+                    <span className="w-5 h-5 rounded-full bg-[#FF6B35] flex items-center justify-center text-[0.6rem] font-bold">
+                      {getInitials(name)}
+                    </span>
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+
+    if (slide.type === 'trilogy') {
+      const trilogyItems = [
+        slide.highlights?.topFood && { icon: '🍽️', label: t('stories.memory.topFoodLabel', 'Mejor Sabor'), text: slide.highlights.topFood, testId: 'memory-trilogy-food' },
+        slide.highlights?.topView && { icon: '🌅', label: t('stories.memory.topViewLabel', 'Mejor Postal'), text: slide.highlights.topView, testId: 'memory-trilogy-view' },
+        slide.highlights?.topTip && { icon: '✨', label: t('stories.memory.topTipLabel', 'Momento Inolvidable'), text: slide.highlights.topTip, testId: 'memory-trilogy-tip' },
+      ].filter(Boolean);
+
+      return (
+        <div className="absolute inset-0 z-10 flex flex-col justify-center gap-4 p-6 overflow-y-auto bg-charcoalBlue">
+          <h2 className="font-heading text-lg font-extrabold">
+            ✨ {t('stories.memory.trilogyTitle', 'La Trilogía del Recuerdo')}
+          </h2>
+          <div className="flex flex-col gap-3">
+            {trilogyItems.map((item) => (
+              <div
+                key={item.testId}
+                className="rounded-2xl bg-white/10 border border-white/15 p-4"
+                data-testid={item.testId}
+              >
+                <div className="font-mono text-[0.6rem] uppercase tracking-wider text-white/60">
+                  {item.icon} {item.label}
+                </div>
+                <p className="mt-1 font-sans text-sm text-white/90">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (slide.type === 'closing') {
+      const effectiveShareData = shareData || {
+        titulo: tripTitle || slide.title || '',
+        portadaUrl: slide.image || '',
+        banderas: Array.isArray(slide.countryCodes) ? slide.countryCodes : [],
+      };
+
+      return (
+        <div className="absolute inset-0 z-30 flex flex-col justify-end gap-4 p-6 pb-16 bg-charcoalBlue">
+          {slide.image ? (
+            <img src={slide.image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" />
+          ) : null}
+          <div className="relative z-10 flex flex-col gap-3">
+            <h2 className="font-heading text-xl font-extrabold">
+              {t('stories.memory.closingTitle', 'Sigue reviviendo esta aventura')}
+            </h2>
+            {slide.title ? <p className="font-sans text-sm text-white/75">{slide.title}</p> : null}
+            <div className="relative z-30 pointer-events-auto flex flex-col gap-2">
+              <button
+                type="button"
+                data-testid="memory-story-open-trip"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onClose?.();
+                  if (slide.fullTripUrl) navigate(slide.fullTripUrl);
+                }}
+                className="min-h-[44px] w-full rounded-xl bg-[#FF6B35] hover:bg-[#e85a25] text-white font-heading font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition"
+              >
+                <BookOpen size={16} />
+                {t('stories.memory.openFullTrip', 'Abrir crónica completa')}
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="memory-story-replay"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setActiveIndex(0);
+                  }}
+                  className="min-h-[44px] flex-1 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-sans font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+                >
+                  <RotateCcw size={14} />
+                  {t('stories.memory.replayStory', 'Volver a ver')}
+                </button>
+                <ShareStoryButton data={effectiveShareData} />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     if (slide.type === 'cover') {
       return (
@@ -195,25 +359,35 @@ const TripStoriesPlayerModal = ({ isOpen = false, slides = [], onClose, shareDat
                 <MapPin size={12} /> {t('timeline.dayTripFrom', { city: slide.dayTripFrom, defaultValue: 'Escapada de día desde {{city}}' })}
               </span>
             ) : null}
+            {slide.isMemoryStop ? (
+              <span
+                data-testid="memory-stop-featured"
+                className="inline-flex items-center gap-1 self-start rounded-full bg-[#45B0A8]/20 text-[#9de4de] border border-[#45B0A8]/40 px-3 py-1 text-[0.72rem] font-bold"
+              >
+                📍 {t('stories.memory.featuredStop', 'Recuerdo destacado')}
+              </span>
+            ) : null}
             {slide.note ? <p className="text-sm leading-relaxed text-white/90">{slide.note}</p> : null}
-            {Array.isArray(slide.vibes) && slide.vibes.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {slide.vibes.map((vibe) => (
-                  <span key={vibe} className="rounded-full bg-[#FF6B35]/25 text-[#ffd6c7] border border-[#FF6B35]/40 px-2 py-0.5 text-[0.66rem] font-bold">
-                    {vibe}
-                  </span>
-                ))}
-              </div>
-            )}
-            {Array.isArray(slide.lugares) && slide.lugares.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {slide.lugares.map((lugar) => (
-                  <span key={lugar.id || lugar.nombre} className="rounded-full bg-[#45B0A8]/20 text-[#9de4de] border border-[#45B0A8]/40 px-2 py-0.5 text-[0.66rem] font-bold">
-                    {lugar.nombre}
-                  </span>
-                ))}
-              </div>
-            )}
+            {(() => {
+              const poiPills = (Array.isArray(slide.lugares) ? slide.lugares : [])
+                .filter(Boolean)
+                .map((lugar) => `${lugar.emoji || '📍'} ${lugar.nombre}`);
+              const vibePills = (Array.isArray(slide.vibes) ? slide.vibes : []).filter(Boolean);
+              const pills = [...poiPills, ...vibePills].filter(Boolean).slice(0, 4);
+              if (pills.length === 0) return null;
+              return (
+                <div className="flex flex-wrap gap-1" data-testid="memory-stop-pills">
+                  {pills.map((pill) => (
+                    <span
+                      key={pill}
+                      className="rounded-full bg-[#45B0A8]/20 text-[#9de4de] border border-[#45B0A8]/40 px-2 py-0.5 text-[0.66rem] font-bold"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </div>
       );

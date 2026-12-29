@@ -8,7 +8,10 @@ import { useUI } from '@app/providers/UIContext';
 import { ErrorBoundary } from '@shared/ui/components/ErrorBoundary';
 import { useDocumentTitle } from '@shared/lib/hooks/useDocumentTitle';
 import { useLogStats } from '@features/gamification/model';
+import { useMemoryCapsule } from '@features/viajes';
+import TripStoriesPlayerModal from '@features/viajes/viewer/components/TripStoriesPlayerModal';
 import { useWindowSize } from '@shared/lib/hooks/useWindowSize';
+import { ENABLE_MEMORY_CAPSULE } from '@shared/config/featureFlags';
 
 import WelcomeBento from './components/WelcomeBento';
 import BentoTripGrid from './components/BentoTripGrid';
@@ -99,6 +102,14 @@ const DashboardPage = ({ countriesVisited = [], log = [], logData = {}, loading 
 
   const logStatsDashboard = useLogStats(log, tripDataMap);
 
+  // Block 3.2 — daily Memory Capsule (100% in-memory selection; lazy gallery read
+  // happens only when the traveler opens the memory story).
+  const memory = useMemoryCapsule({
+    trips: log,
+    tripDataMap,
+    userUid: usuario?.uid,
+  });
+
   const mapFallback = (
     <div className="relative w-full h-full min-h-[144px] lg:min-h-[220px] flex justify-center items-center p-4 overflow-hidden bg-[#e0e6ed] rounded-2xl" role="status" aria-live="polite">
       <div className="absolute inset-0" aria-hidden="true">
@@ -142,12 +153,16 @@ const DashboardPage = ({ countriesVisited = [], log = [], logData = {}, loading 
   };
 
   return (
+    <>
     <div className="w-full box-border min-w-0 grid gap-4 p-4 h-full overflow-y-auto overflow-x-hidden grid-cols-1 auto-rows-max pb-[calc(80px+max(16px,env(safe-area-inset-bottom,0px)))] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-6 lg:p-6 lg:h-full lg:overflow-hidden lg:pb-6">
       <div className="min-w-0 w-full lg:col-start-1 lg:row-start-1 lg:self-stretch">
         <WelcomeBento 
           name={name}
           isNewTraveler={isNewTraveler}
           onNewTrip={openBuscador}
+          memoryEnabled={ENABLE_MEMORY_CAPSULE}
+          memory={memory}
+          onOpenMemoryTrip={(url) => navigate(url)}
         />
       </div>
 
@@ -235,6 +250,16 @@ const DashboardPage = ({ countriesVisited = [], log = [], logData = {}, loading 
 
       </div>
     </div>
+
+      {ENABLE_MEMORY_CAPSULE && (
+        <TripStoriesPlayerModal
+          isOpen={memory.isStoryOpen}
+          slides={memory.storySlides}
+          onClose={memory.closeMemoryStory}
+          tripTitle={memory.capsule?.tripTitle || null}
+        />
+      )}
+    </>
   );
 };
 

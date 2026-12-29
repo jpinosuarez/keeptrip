@@ -74,6 +74,16 @@
       "seeded": "Demo cargada. Abriendo el panel de viajes...",
       "error": "No se pudo completar la acción.",
       "onlyDev": "Solo entorno DEV"
+    },
+    "memory": {
+      "title": "Cápsula del Tiempo (3.2)",
+      "auto": "Auto",
+      "exactDay": "Día Exacto",
+      "sameMonth": "Mismo Mes",
+      "food": "Sabores",
+      "view": "Postales",
+      "favorite": "Favorita",
+      "resetSeen": "Resetear \"Visto hoy\""
     }
   }
 }

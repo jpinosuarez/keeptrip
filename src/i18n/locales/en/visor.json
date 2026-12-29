@@ -113,6 +113,21 @@
     "previous": "Previous",
     "next": "Next",
     "pause": "Pause",
-    "close": "Close"
+    "close": "Close",
+    "memory": {
+      "badgeExact_one": "A day like today · {{count}} year ago",
+      "badgeExact_other": "A day like today · {{count}} years ago",
+      "badgeMonth_one": "This month · {{count}} year ago",
+      "badgeMonth_other": "This month · {{count}} years ago",
+      "badgeThematic": "Time capsule",
+      "featuredStop": "Featured memory",
+      "trilogyTitle": "Memory Trilogy",
+      "topFoodLabel": "Best Flavor",
+      "topViewLabel": "Best View",
+      "topTipLabel": "Unforgettable Moment",
+      "closingTitle": "Keep reliving this adventure",
+      "openFullTrip": "Open full chronicle",
+      "replayStory": "Watch again"
+    }
   }
 }

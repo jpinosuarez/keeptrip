@@ -12,6 +12,12 @@ import {
   isDevGodModeEnabled,
   setDevGodMode,
 } from '@shared/dev/devGamificationOverride';
+import {
+  getDevMemoryMode,
+  setDevMemoryMode,
+  resetSeenToday,
+  subscribeDevMemoryOverride,
+} from '@shared/dev/devMemoryOverride';
 
 /**
  * DevFloatingMenu — in-app DEV control panel (Phase D).
@@ -33,6 +39,7 @@ export default function DevFloatingMenu({ onClose }) {
   const { t } = useTranslation('landing');
   const navigate = useNavigate();
   const [godMode, setGodMode] = useState(() => isDevGodModeEnabled());
+  const [memoryMode, setMemoryModeState] = useState(() => getDevMemoryMode());
   const [busy, setBusy] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
@@ -42,6 +49,11 @@ export default function DevFloatingMenu({ onClose }) {
     window.addEventListener(DEV_OVERRIDE_EVENT, sync);
     return () => window.removeEventListener(DEV_OVERRIDE_EVENT, sync);
   }, []);
+
+  // Sync the Memory Capsule simulator with the shared override store.
+  useEffect(() => subscribeDevMemoryOverride(
+    () => setMemoryModeState(getDevMemoryMode())
+  ), []);
 
   // Escape closes the panel.
   useEffect(() => {
@@ -95,6 +107,15 @@ export default function DevFloatingMenu({ onClose }) {
   if (!ENABLE_DEV_TOOLS) return null;
 
   const isBusy = Boolean(busy);
+
+  const memoryModes = [
+    { value: 'auto', label: `✨ ${t('devDock.memory.auto', 'Auto')}` },
+    { value: 'exact_day', label: `⏳ ${t('devDock.memory.exactDay', 'Día Exacto')}` },
+    { value: 'same_month', label: `🗓️ ${t('devDock.memory.sameMonth', 'Mismo Mes')}` },
+    { value: 'thematic_food', label: `🍽️ ${t('devDock.memory.food', 'Sabores')}` },
+    { value: 'thematic_view', label: `🌅 ${t('devDock.memory.view', 'Postales')}` },
+    { value: 'thematic_favorite_stop', label: `❤️ ${t('devDock.memory.favorite', 'Favorita')}` },
+  ];
 
   return (
     <>
@@ -182,6 +203,38 @@ export default function DevFloatingMenu({ onClose }) {
             </span>
           </span>
         </button>
+
+        <div className="space-y-2" data-testid="dev-floating-memory">
+          <p className="text-[0.6rem] font-bold uppercase tracking-[0.6px] text-slate-400">
+            ⏳ {t('devDock.memory.title', 'Cápsula del Tiempo (3.2)')}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {memoryModes.map((mode) => (
+              <button
+                key={mode.value}
+                type="button"
+                onClick={() => setDevMemoryMode(mode.value)}
+                data-testid={`dev-memory-mode-${mode.value}`}
+                className={cn(
+                  'min-h-[44px] px-2 py-2 rounded-xl border text-[0.62rem] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors',
+                  memoryMode === mode.value
+                    ? 'bg-[#FF6B35]/20 text-[#FF6B35] border-[#FF6B35]/50'
+                    : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700',
+                )}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => resetSeenToday()}
+            data-testid="dev-memory-reset-seen"
+            className="min-h-[44px] w-full px-3 rounded-xl border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer hover:bg-white/5 transition-colors"
+          >
+            🔄 {t('devDock.memory.resetSeen', 'Resetear "Visto hoy"')}
+          </button>
+        </div>
 
         <div className="space-y-2">
           <p className="text-[0.6rem] font-bold uppercase tracking-[0.6px] text-slate-400">

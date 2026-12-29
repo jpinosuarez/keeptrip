@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => ({
     t: (key) => {
       const translations = {
         loadTripsError: 'No se pudieron cargar los viajes',
-        'welcome.emptyStateTitle': 'Tu bitácora está esperando',
+        'welcome.emptyStateTitle': 'Tu archivo de viajes está esperando',
         'welcome.recentPlaceholder': 'Comienza a explorar',
       };
       return translations[key] || key;
@@ -94,7 +94,7 @@ describe('BentoTripGrid', () => {
     it('renders empty state when isNewTraveler is true', () => {
       render(<BentoTripGrid isNewTraveler={true} trips={[]} />);
       expect(screen.getByTestId('bento-empty-state')).toBeInTheDocument();
-      expect(screen.getByText('Tu bitácora está esperando')).toBeInTheDocument();
+      expect(screen.getByText('Tu archivo de viajes está esperando')).toBeInTheDocument();
     });
 
     it('renders empty state when trips array is empty', () => {
