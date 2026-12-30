@@ -3,7 +3,8 @@
 > Status ledger. See `activeContext.md` (current) and `docs/FEATURE_STATUS.md` (canonical status).
 
 ## 0. Snapshot
-- **Version:** `v1.1.0`. **Blocks completed:** 11 (`1.0–1.3`, `2.0–2.5`, `3.1`). **Etapa A:** in progress (A.1 done, A.2–A.4 queued).
+- **Version:** `v1.1.0`. **Blocks completed:** 11 (`1.0–1.3`, `2.0–2.5`, `3.1`). **Etapa A:** in progress — A.1 merged (`e416a51`, #90); `fix/ci-java-25` merged (`4e2406b`, #91); A.2 implemented on `fix/auth-context-session-logouts` (A.2a `356e88c`), pending smoke test + PR squash-merge.
+- **Scale:** 426 tracked files · 61 test/spec files.
 
 ## 1. Works today (`v1.1.0` — 11 completed blocks)
 - `1.0` `.clinerules`/`.clineignore`/Context IA — 23/10/2026
@@ -19,14 +20,10 @@
 - `3.1` Gamification 2.0: 195 GIS 3D emblems, 53 dual badges, Conquest Color — 11/11/2026
 - **Note:** `CHANGELOG.md` records the automated `v1.1.0` tag at **2026-10-21** (release-please); the dates above are the documented Roadmap-v2 closure dates.
 
-## 2. Etapa A checklist (branch `chore/jps-studio-alignment`)
-- ✅ **A.1a** (`58db46c`) — 16 root artifacts removed, ignores hardened, wishlist + monetization flags.
-- ✅ **A.1b-1** (`b8f5f13`) — `.clinerules`, `CLAUDE.md`, `README.md`.
-- ✅ **A.1b-2** (`55f3254`) — `docs/AI_AGENT_CONTEXT.md`, `docs/FEATURE_STATUS.md`.
-- ✅ **A.1c-1** (`73b5b97`) — `projectbrief.md`, `productContext.md`, `systemPatterns.md`.
-- 🔄 **A.1c-2** (current working tree, pending manual commit) — `techContext.md`, `activeContext.md`, `progress.md`.
-- ⏳ **Post-A.1c footnote polish** — clean the 4 `"coming in A.1c"` footnotes (optional single commit).
-- ⏳ **A.2** — `AuthContext.jsx` session-logout root fix.
+## 2. Etapa A checklist (branch `fix/auth-context-session-logouts`)
+- ✅ **A.1** (`e416a51`, #90) — repo hygiene, rules/docs alignment, `memory-bank/` (squashed to `main`).
+- ✅ **fix/ci-java-25** (`4e2406b`, #91) — `actions/setup-java@v6` (Temurin JDK 25) + pinned `firebase-tools@16.0.1`.
+- 🔄 **A.2** (`fix/auth-context-session-logouts`, A.2a `356e88c`) — auth settle race guard + non-destructive profile hydration + `AuthContext.test.jsx`; pending smoke test + PR merge.
 - ⏳ **A.3** — `EdicionModal.jsx` Cancel-button fix.
 - ⏳ **A.4** — `<EmptyState />`, `/map` Wishlist, `/trips` filter-bar parity, `npm run verify`, `DevFloatingMenu` buttons, ESLint debt cleanup.
 
