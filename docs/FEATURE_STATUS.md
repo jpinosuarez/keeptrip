@@ -1,7 +1,9 @@
 # 🚀 Keeptrip: Estado de Funcionalidades (Feature Inventory)
-*Última actualización: 29/12/2026 — Versión `v1.1.0` · Bloque 3.1 completado.*
+*Última actualización: 30/12/2026 — Versión `v1.1.0` · Etapa A.2 completado · A.3 en curso.*
 
 > Modo de producto: **Hobby / 100% Free** — `ENABLE_MONETIZATION = false` hasta aprobación explícita de producto. Sin paywalls, anuncios ni mensajes *"Próximamente"* de pago.
+
+> **Escala del repositorio:** `427` archivos rastreados · `62` archivos `test`/`spec` (incl. e2e).
 
 ## ✅ Roadmap completado (hasta `v1.1.0` — 11 bloques)
 
@@ -37,15 +39,19 @@
 | `ENABLE_MONETIZATION` | ❌ `false` | **Hobby / 100% Free** — congelada |
 | `ENABLE_DEV_TOOLS` | solo dev | `import.meta.env.DEV` |
 
-## 🔧 Trabajo actual — Etapa A (rama `chore/jps-studio-alignment`)
+## 🔧 Trabajo actual — Etapa A (rama `fix/edicion-modal-cancel`)
 
 - **`A.1a` — Completado (commit `58db46c`):** limpieza de 16 artefactos rastreados (raíz), `.gitignore`/`.clineignore` endurecidos, `ENABLE_WISHLIST` + `ENABLE_MONETIZATION = false` añadidos en `featureFlags.js`.
 - **`A.1b-1` — Completado (commit `b8f5f13`):** `.clinerules`, `CLAUDE.md` y `README.md` alineados al estándar JPS.
 - **`A.1b-2` — Completado (commit `55f3254`):** `docs/AI_AGENT_CONTEXT.md` y `docs/FEATURE_STATUS.md`.
 - **`A.1c` — Completado:** `memory-bank/` (6 archivos) — `A.1c-1` (`73b5b97`) y `A.1c-2` (`fdc888f`); limpieza final de notas `A.1c` en este commit de polish (pre-PR).
-- **`A.2` — Próximo tras merge:** fix raíz de cierres de sesión en `AuthContext.jsx`.
-- **`A.3` — Siguiente:** fix botón *Cancelar* en `EdicionModal.jsx`.
-- **`A.4` — Siguiente:** `<EmptyState />` unificado, fix `/map` con solo Wishlist, paridad de ancho/estilo en la barra de filtros de `/trips`, `npm run verify` (lint + paridad de 13 JSON `es`/`en` + grep anti-copy prohibido + imports relativos profundos), 3 botones rápidos en `DevFloatingMenu` y remediación de la deuda ESLint previa (`37` errores / `7` warnings).
+- **`A.2` — Completado (squash `cc6a862`, PR #92, 30/12/2026):** fix raíz de cierres de sesión en `AuthContext.jsx` (guarda de secuencia `authSeqRef` + espera acotada y cancelable sobre `authStateReady()`, `keeptrip_has_session` solo se limpia cuando la resolución es limpia y sin usuario, `lastProfileUidRef` reiniciado, hidratación de perfil no destructiva). `AuthContext.test.jsx` (10 tests); `52/52` archivos unitarios (`439 passed / 1 skipped`); humo validado en local y Staging (Kill Switch visible y operativo); desplegado en Staging y Producción.
+- **`A.3` — En curso (rama `fix/edicion-modal-cancel`):** `A.3-1` (`22962eb`) contrato de cierre de *Cancelar* en el editor legacy `EdicionModal.jsx` (guarda de cierre único `isClosingRef` sin borrado previo de estado, `if (!viaje) return null`, `type="button"` + `data-testid`, y 6 correcciones `no-undef` `formData` → `headerFormData`), nueva `EdicionModal.test.jsx` (6/6), regresión `EditorFocusPanel.test.jsx` limpia (10 passed | 1 skipped), ESLint dirigido `0/0` y `npm run build` verde. `A.3-2` refresca `memory-bank/` + este inventario; PR y squash-merge pendientes.
+- **`A.3b` — Siguiente (P1, antes de A.4):** modal de celebración de logros (`CelebrationQueue.jsx` / `LevelUpModal.jsx` / `useAchievements.js`): overflow vertical sin scroll ni cierre accesible con varios desbloqueos simultáneos (`max-h-[90vh]`, cabecera/botón de cierre sticky, `overflow-y-auto` interno) y reaparición en cada recarga de una sesión persistida (confirmado en local y Staging el 30/12/2026; añadir persistencia *visto una vez* por `uid`).
+- **`A.4` — Siguiente:** `<EmptyState />` unificado, fix `/map` con solo Wishlist, paridad de ancho/estilo en la barra de filtros de `/trips`, `npm run verify` (lint + paridad de 13 JSON `es`/`en` + grep anti-copy prohibido + imports relativos profundos), reconciliación `400px` vs `420px` en la documentación y remedición completa de `npm run lint` (deuda previa `37` errores / `7` warnings; `A.3-1` ya corrigió 6 `no-undef` en `EdicionModal.jsx` — no asumir un total nuevo sin medir). Añadir hallazgos de Staging (30/12/2026): overflow de `TravelStatsWidget` en Home (`'3.446 km'` partido en dos líneas y CTA recortado) y recorte inferior leve en las tarjetas *"Aventuras recientes"* (corregir en A.4 o diferir al Bloque 4.6 si requiere rediseño).
+- **`A.5` — Siguiente (P2, fin de la Etapa A antes de la Etapa B / Bloque 3.2):** auditoría y ampliación de herramientas DX (`src/shared/dev/`, `DevFloatingMenu`, `seedDevData`, `useDevGodMode`, conmutador de persona, `window.__test_*`); reconciliar el acceso local entre la configuración de fundador (`VITE_FOUNDER_UID` / `VITE_ADMIN_EMAILS`) y el usuario de desarrollo del emulador sin debilitar las reglas de Staging/Prod; separar el simulador DX local (L0–L4 simulados, reset de logros/onboarding, disparar N logros para QA de scroll, perfiles vacío/Wishlist/power-user) de los controles operativos reales; verificar que `ENABLE_DEV_TOOLS` se elimina por completo (0 bytes) en el bundle de producción; evaluar mover `firebase-tools` a `devDependencies` y actualizar `caniuse-lite`. *(Neutral: sin valores personales de correo/UID en el Markdown del repositorio.)*
+- **`A.5b` — Siguiente (P2, higiene manual de Git, ~15–20 min, antes de la Etapa B / Bloque 3.2):** poda manual de ramas históricas locales/remotas (`git fetch --all --prune`, clasificar fusionadas y no fusionadas, crear tags `archive/<rama>` para las no fusionadas con historia útil antes de borrarlas). **Ramas protegidas (NO borrar):** `main`, `feat/on-this-day-memories` (WIP del Bloque 3.2) y cualquier rama activa de `release-please`.
+- **`Release Gate` (`release-please`):** no cortar versión tras A.2 (hotfix de Prod sobre `v1.1.0`) ni tras A.3 por separado. Fusionar la PR rodante de `release-please` solo después de cerrar **A.3 + A.3b + A.4**, ejecutando `git pull --ff-only origin main` (con `main` actualizado, paso manual del Director) antes del despliegue final a Prod para sincronizar `__APP_VERSION__` y `CHANGELOG.md`.
 
 ## ⏸️ En pausa y congelado
 

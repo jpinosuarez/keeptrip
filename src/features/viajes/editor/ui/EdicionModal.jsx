@@ -59,6 +59,10 @@ const EdicionModal = ({
   const { keyboardOffset, isKeyboardOpen } = useVirtualKeyboard();
 
   const modalRef = useRef(null);
+  // Single-owner close guard (parity with EditorFocusPanel.handleClose): the
+  // FIRST close wins. Cancel never wipes local state — the unmount discards the
+  // modal draft, so closing never flashes an empty-stops modal.
+  const isClosingRef = useRef(false);
 
   useEffect(() => {
     setIsSaving(isSavingProp);
@@ -69,6 +73,17 @@ const EdicionModal = ({
       setIsUploading(Boolean(uploadStatus.isUploading));
     }
   }, [uploadStatus?.isUploading]);
+
+  // Reusing the same mounted instance for a different trip resets the guard.
+  useEffect(() => {
+    isClosingRef.current = false;
+  }, [viaje?.id]);
+
+  const handleCancel = useCallback(() => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    onClose?.();
+  }, [onClose]);
 
   // Gallery hook (disabled for drafts)
   const galeria = useGaleriaViaje(!esBorrador && viaje?.id ? viaje.id : null);
@@ -145,13 +160,18 @@ const EdicionModal = ({
   // Escape key handler
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !isSaving && onClose) {
-        onClose();
+      if (e.key === 'Escape' && !isSaving) {
+        handleCancel();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSaving, onClose]);
+  }, [isSaving, handleCancel]);
+
+  // Parity guard with EditorFocusPanel (`if (!viaje) return null`): a parent
+  // that nulls `viaje` on close must never render an empty-stops flash while the
+  // modal is still mounted — it renders nothing instead. All hooks are above.
+  if (!viaje) return null;
 
   const tabs = [
     { id: 'info', label: t('tabs.info') },
@@ -167,7 +187,7 @@ const EdicionModal = ({
           ? { paddingBottom: `calc(${keyboardOffset}px + 1rem)` }
           : undefined
       }
-      onClick={isSaving ? undefined : onClose}
+      onClick={isSaving ? undefined : handleCancel}
     >
       <Motion.div
         ref={modalRef}
@@ -206,6 +226,7 @@ const EdicionModal = ({
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "min-h-[44px] pb-2 text-[0.85rem] font-bold uppercase tracking-widest transition-all relative flex items-center",
@@ -257,9 +278,9 @@ const EdicionModal = ({
                   t={t}
                   paradas={paradas}
                   setParadas={setParadas}
-                  fechaRangoDisplay={formData?.fechaInicio && formData?.fechaFin ? `${formData.fechaInicio} - ${formData.fechaFin}` : ''}
-                  tripStartDate={formData?.fechaInicio}
-                  tripEndDate={formData?.fechaFin}
+                  fechaRangoDisplay={headerFormData?.fechaInicio && headerFormData?.fechaFin ? `${headerFormData.fechaInicio} - ${headerFormData.fechaFin}` : ''}
+                  tripStartDate={headerFormData?.fechaInicio}
+                  tripEndDate={headerFormData?.fechaFin}
                   sinParadas={paradas.length === 0}
                 />
               </Motion.div>
@@ -308,7 +329,9 @@ const EdicionModal = ({
           )}
         >
           <button
-            onClick={onClose}
+            type="button"
+            data-testid="edicion-modal-cancel"
+            onClick={handleCancel}
             className="min-h-[44px] min-w-[44px] px-6 py-2.5 text-[0.9rem] font-bold text-textSecondary hover:text-textPrimary transition-colors inline-flex items-center justify-center"
             disabled={isSaving}
           >
@@ -316,6 +339,8 @@ const EdicionModal = ({
           </button>
           
           <button
+            type="button"
+            data-testid="edicion-modal-save"
             onClick={handleSave}
             disabled={isSaving || isProcessingImage || isUploading}
             className={cn(
