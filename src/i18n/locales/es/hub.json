@@ -7,7 +7,7 @@
   },
   "levelup": {
     "title": "¡Nuevo nivel!",
-    "message": "Tu colección de sellos crece. Seguí explorando para alcanzar el siguiente nivel.",
+    "message": "Tu colección de emblemas e insignias crece. Seguí explorando para alcanzar el siguiente nivel.",
     "button": "¡Genial! 🎉"
   },
   "achievements": {
@@ -250,6 +250,8 @@
     "next": "Siguiente →",
     "great": "¡Genial! 🎉",
     "amazing": "¡Increíble! 🚀",
+    "close": "Cerrar",
+    "dialogLabel": "Celebración de logros",
     "level": "Nivel",
     "levelPrefix": "Nivel: {{label}}"
   },
