@@ -47,14 +47,17 @@ const Card = ({ className, children }) => (
   </div>
 );
 
-const SectionTitle = ({ icon: Icon, children }) => (
-  <div className="flex items-center gap-2 mb-3">
-    <Icon size={16} className="text-atomicTangerine" aria-hidden="true" />
-    <h3 className="m-0 text-[0.78rem] font-extrabold uppercase tracking-widest text-charcoalBlue font-heading">
-      {children}
-    </h3>
-  </div>
-);
+const SectionTitle = (props) => {
+  const { icon: Icon, children } = props;
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <Icon size={16} className="text-atomicTangerine" aria-hidden="true" />
+      <h3 className="m-0 text-[0.78rem] font-extrabold uppercase tracking-widest text-charcoalBlue font-heading">
+        {children}
+      </h3>
+    </div>
+  );
+};
 
 const TravelStatsDashboard = ({ trips = [], tripData = {}, userProfile = null }) => {
   const { t, i18n } = useTranslation('hub');

@@ -53,7 +53,6 @@ const SearchPalette = ({
     if (isOpen && initialQuery) {
       setQuery(initialQuery);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialQuery]);
   const [loading, setLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
