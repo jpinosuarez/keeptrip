@@ -5,7 +5,7 @@ import * as d3geo from 'd3-geo';
 import * as topojson from 'topojson-client';
 import { cn } from '@shared/lib/utils/cn';
 import { useAuth } from '@app/providers/AuthContext';
-import { getCountryCentroid, getCountryName } from '@shared/lib/utils/countryUtils';
+import { getCountryName } from '@shared/lib/utils/countryUtils';
 import {
   resolveConquestColor,
   DEFAULT_CONQUEST_COLOR,
@@ -104,13 +104,22 @@ export const WorldMapSVG = ({ color = '#FF6B35', conquestColor = null, userProfi
     return topojson.feature(geoData, geoData.objects.countries);
   }, [geoData]);
 
+  // Read the specific country codes into primitives so each memo depends on the
+  // exact value it consumes. React Compiler infers `profile` from `profile.x`,
+  // which cannot preserve a `[profile?.x]` manual dependency
+  // (preserve-manual-memoization) and would otherwise force the whole `profile`
+  // object as the dependency. Behaviour is identical: each name still recomputes
+  // only when its own country code changes.
+  const birthCountryCode = profile?.birthCountry;
+  const residenceCountryCode = profile?.residenceCountry;
+
   const birthName = useMemo(() => {
-    return profile?.birthCountry ? getCountryName(profile.birthCountry) : null;
-  }, [profile?.birthCountry]);
+    return birthCountryCode ? getCountryName(birthCountryCode) : null;
+  }, [birthCountryCode]);
 
   const residenceName = useMemo(() => {
-    return profile?.residenceCountry ? getCountryName(profile.residenceCountry) : null;
-  }, [profile?.residenceCountry]);
+    return residenceCountryCode ? getCountryName(residenceCountryCode) : null;
+  }, [residenceCountryCode]);
 
   const countryPaths = useMemo(() => {
     if (!countries) return [];
