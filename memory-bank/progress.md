@@ -3,8 +3,8 @@
 > Status ledger. See `activeContext.md` (current) and `docs/FEATURE_STATUS.md` (canonical status).
 
 ## 0. Snapshot
-- **Version:** `v1.1.0`. **Blocks completed:** 11 (`1.0–1.3`, `2.0–2.5`, `3.1`). **Etapa A:** in progress — A.1 merged (`e416a51`, #90); `fix/ci-java-25` merged (`4e2406b`, #91); A.2 implemented on `fix/auth-context-session-logouts` (A.2a `356e88c`), pending smoke test + PR squash-merge.
-- **Scale:** 426 tracked files · 61 test/spec files.
+- **Version:** `v1.1.0`. **Blocks completed:** 11 (`1.0–1.3`, `2.0–2.5`, `3.1`). **Etapa A:** in progress — A.1 merged (`e416a51`, #90); `fix/ci-java-25` merged (`4e2406b`, #91); A.2 squash-merged as `cc6a862` (#92, 30/12/2026, deployed to Staging & Production); A.3 active on `fix/edicion-modal-cancel` (A.3-1 `22962eb`, A.3-2 docs), pending PR + squash-merge.
+- **Scale:** 427 tracked files · 62 test/spec files.
 
 ## 1. Works today (`v1.1.0` — 11 completed blocks)
 - `1.0` `.clinerules`/`.clineignore`/Context IA — 23/10/2026
@@ -20,12 +20,16 @@
 - `3.1` Gamification 2.0: 195 GIS 3D emblems, 53 dual badges, Conquest Color — 11/11/2026
 - **Note:** `CHANGELOG.md` records the automated `v1.1.0` tag at **2026-10-21** (release-please); the dates above are the documented Roadmap-v2 closure dates.
 
-## 2. Etapa A checklist (branch `fix/auth-context-session-logouts`)
+## 2. Etapa A checklist (branch `fix/edicion-modal-cancel`)
 - ✅ **A.1** (`e416a51`, #90) — repo hygiene, rules/docs alignment, `memory-bank/` (squashed to `main`).
 - ✅ **fix/ci-java-25** (`4e2406b`, #91) — `actions/setup-java@v6` (Temurin JDK 25) + pinned `firebase-tools@16.0.1`.
-- 🔄 **A.2** (`fix/auth-context-session-logouts`, A.2a `356e88c`) — auth settle race guard + non-destructive profile hydration + `AuthContext.test.jsx`; pending smoke test + PR merge.
-- ⏳ **A.3** — `EdicionModal.jsx` Cancel-button fix.
-- ⏳ **A.4** — `<EmptyState />`, `/map` Wishlist, `/trips` filter-bar parity, `npm run verify`, `DevFloatingMenu` buttons, ESLint debt cleanup.
+- ✅ **A.2** (`cc6a862`, #92, 30/12/2026) — auth cold-start settle race guard + non-destructive profile hydration + `AuthContext.test.jsx` (10 tests); `52/52` unit files (`439 passed / 1 skipped`); deployed to Staging & Production (Kill Switch visible/working in Staging). Watch: `browserLocalPersistence` on iOS Safari / installed PWA.
+- 🔄 **A.3** (`fix/edicion-modal-cancel`) — A.3-1 `22962eb` (legacy `EdicionModal.jsx` single-owner Cancel, null-`viaje` guard, `type="button"`/`data-testid`, `formData` → `headerFormData`; `EdicionModal.test.jsx` 6/6, `EditorFocusPanel.test.jsx` 10 passed | 1 skipped, ESLint `0/0`, build green) + A.3-2 docs refresh; pending PR + squash-merge.
+- ⏳ **A.3b (P1)** — achievement celebration modal: vertical overflow with no scroll/accessible close on simultaneous unlocks (`max-h-[90vh]`, sticky header/close, internal `overflow-y-auto`) + reappearance on every reload of a persisted session (seen-once per `uid`).
+- ⏳ **A.4** — `<EmptyState />`, `/map` Wishlist-only, `/trips` filter-bar parity, `npm run verify`, `400px` vs `420px` doc reconciliation, full lint re-measure (prior `37/7`; A.3-1 fixed 6), `DevFloatingMenu` buttons, plus Staging findings: `TravelStatsWidget` `'3.446 km'` overflow/clipped CTA and *"Aventuras recientes"* bottom clipping (else defer to Block 4.6).
+- ⏳ **A.5 (P2)** — DX tools audit & local-simulator split (`src/shared/dev/`, `DevFloatingMenu`, `seedDevData`, `useDevGodMode`, persona switcher, `window.__test_*`; founder-config vs emulator dev-user reconciliation without weakening Staging/Prod rules; `ENABLE_DEV_TOOLS` 0-byte tree-shake check; `firebase-tools` → devDependencies; `caniuse-lite` update).
+- ⏳ **A.5b (P2)** — manual Git branch pruning (`git fetch --all --prune`, classify merged vs unmerged, `archive/<branch>` tags before deleting). Protected: `main`, `feat/on-this-day-memories`, active `release-please`.
+- 🚦 **Release Gate:** do NOT cut a version after A.2 or A.3 alone; merge the rolling `release-please` PR only after A.3 + A.3b + A.4, with `git pull --ff-only origin main` before the final Prod deploy to sync `__APP_VERSION__` / `CHANGELOG.md`.
 
 ## 3. Paused & frozen
 - **Block 3.2** (*On This Day* / Memory Capsule): paused — WIP on `feat/on-this-day-memories`.
