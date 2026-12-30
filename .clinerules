@@ -55,6 +55,11 @@ For every single task, you must strictly follow this lifecycle:
 - **NEVER** run `git commit`, `git push`, `git merge`, `git rebase`, `git reset`, or `git checkout`, and NEVER touch `main`.
 - Commits and PRs are **manual** (the Director reviews and squash-merges). Cline may use only read-only Git (`git status`, `git diff`, `git log`, `git branch --show-current`, `git ls-files`), plus a specific `git rm` ONLY when the user explicitly authorizes a cleanup deletion.
 
+### [DX-AUTO-01] — Automatic read-only Git inspection
+- At the start of any stage/PLAN turn, and again before updating `memory-bank/` or `docs/FEATURE_STATUS.md`, automatically run read-only Git inspection: `git branch --show-current`, `git status -s`, `git log -n 8 --oneline`, plus repo scale counts (`git ls-files | wc -l` and `git ls-files | grep -E '\.(test|spec)\.(js|jsx|ts|tsx)$' | wc -l`).
+- Purpose: capture the real squash-merge SHAs, PR numbers, and repository scale automatically instead of asking the Director to paste them manually.
+- This rule grants NO Git mutation permissions; the Strict Git Prohibition above (no `commit`/`push`/`merge`/`rebase`/`reset`/`checkout`/`branch`, never touch `main`) applies unchanged.
+
 ---
 
 ## 4. ARCHITECTURE: FEATURE-SLICED DESIGN (FSD)
