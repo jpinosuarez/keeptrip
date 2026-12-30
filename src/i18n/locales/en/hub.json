@@ -7,7 +7,7 @@
   },
   "levelup": {
     "title": "New Level!",
-    "message": "Your stamp collection is growing. Keep exploring to reach the next level.",
+    "message": "Your collection of emblems and badges is growing. Keep exploring to reach the next level.",
     "button": "Awesome! 🎉"
   },
   "achievements": {
@@ -250,6 +250,8 @@
     "next": "Next →",
     "great": "Great! 🎉",
     "amazing": "Amazing! 🚀",
+    "close": "Close",
+    "dialogLabel": "Achievement celebration",
     "level": "Level",
     "levelPrefix": "Level: {{label}}"
   },

@@ -79,7 +79,12 @@ function AppShell() {
     nextAchievableBadges,
     conquestColor,
     isConquestColorUnlocked,
-  } = useAchievements({ paisesVisitados, bitacora, todasLasParadas });
+  } = useAchievements({
+    paisesVisitados,
+    bitacora,
+    todasLasParadas,
+    viajesLoading: loadingViajes,
+  });
 
   const invitationsHook = useInvitations();
 
