@@ -57,14 +57,7 @@ const VisorViaje = ({
   const {
     galeria,
     fotosSubiendo,
-    captionDrafts,
-    showGalleryTools,
-    toggleGalleryTools,
     onReintentarFoto,
-    handleCaptionChange,
-    handleCaptionSave,
-    handleSetPortadaExistente,
-    handleEliminarFoto,
   } = useVisorViajeGallery({
     viajeId,
     ownerUid,
@@ -249,12 +242,15 @@ const VisorViaje = ({
           </div>
         </div>
 
-        <TripStoriesPlayerModal
-          isOpen={showStories}
-          slides={storyDeck}
-          onClose={() => setShowStories(false)}
-          shareData={storyData}
-        />
+        {showStories && (
+          <TripStoriesPlayerModal
+            key={data?.id || viajeId || 'trip'}
+            isOpen={showStories}
+            slides={storyDeck}
+            onClose={() => setShowStories(false)}
+            shareData={storyData}
+          />
+        )}
       </Motion.div>
     </AnimatePresence>
   );

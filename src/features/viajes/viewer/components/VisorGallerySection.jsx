@@ -18,17 +18,16 @@ const VisorGallerySection = ({
   paradas = [],
 }) => {
   const { t } = useTranslation('visor');
-  const rawFotos = galeria?.fotos || [];
 
   const fotos = useMemo(() => {
     const seen = new Set();
-    return rawFotos.filter((foto) => {
+    return (galeria?.fotos || []).filter((foto) => {
       const key = foto?.url;
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
     });
-  }, [rawFotos]);
+  }, [galeria?.fotos]);
 
   const stopNameById = useMemo(() => {
     const map = {};

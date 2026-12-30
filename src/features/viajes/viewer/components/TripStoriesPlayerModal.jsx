@@ -22,34 +22,30 @@ const TripStoriesPlayerModal = ({ isOpen = false, slides = [], onClose, shareDat
   const didHoldRef = useRef(false);
 
   const total = Array.isArray(slides) ? slides.length : 0;
-  const slide = total > 0 ? slides[activeIndex] || null : null;
+  // Derive a clamped effective index during render instead of synchronising
+  // `activeIndex` with setState inside an effect: the deck can shrink while the
+  // player is open (e.g. a photo is removed mid-viewing), so we read the safe
+  // index and never mutate state on render or in an effect body. The open/trip
+  // reset is handled by the keyed remount at the call site (VisorViaje.jsx).
+  const safeIndex = total > 0 ? Math.min(activeIndex, total - 1) : 0;
+  const slide = total > 0 ? slides[safeIndex] || null : null;
 
   const goNext = useCallback(() => {
-    setActiveIndex((index) => Math.min(index + 1, Math.max(0, total - 1)));
-  }, [total]);
+    setActiveIndex(Math.min(safeIndex + 1, Math.max(0, total - 1)));
+  }, [safeIndex, total]);
 
   const goPrev = useCallback(() => {
-    setActiveIndex((index) => Math.max(0, index - 1));
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setActiveIndex(0);
-    setIsPaused(false);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (activeIndex > total - 1) setActiveIndex(Math.max(0, total - 1));
-  }, [activeIndex, total]);
+    setActiveIndex(Math.max(0, safeIndex - 1));
+  }, [safeIndex]);
 
   useEffect(() => {
     if (!isOpen || isPaused || total === 0) return undefined;
-    if (activeIndex >= total - 1) return undefined;
+    if (safeIndex >= total - 1) return undefined;
     const timer = setTimeout(() => {
       setActiveIndex((index) => Math.min(index + 1, total - 1));
     }, STORY_SLIDE_DURATION_MS);
     return () => clearTimeout(timer);
-  }, [isOpen, isPaused, activeIndex, total]);
+  }, [isOpen, isPaused, safeIndex, total]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -305,8 +301,8 @@ const TripStoriesPlayerModal = ({ isOpen = false, slides = [], onClose, shareDat
               <div
                 className="h-full w-full origin-left bg-white"
                 style={{
-                  transform: index < activeIndex ? 'scaleX(1)' : index > activeIndex ? 'scaleX(0)' : undefined,
-                  animation: index === activeIndex ? 'keeptripStoryProgress 4500ms linear forwards' : 'none',
+                  transform: index < safeIndex ? 'scaleX(1)' : index > safeIndex ? 'scaleX(0)' : undefined,
+                  animation: index === safeIndex ? 'keeptripStoryProgress 4500ms linear forwards' : 'none',
                   animationPlayState: isPaused ? 'paused' : 'running',
                 }}
               />
