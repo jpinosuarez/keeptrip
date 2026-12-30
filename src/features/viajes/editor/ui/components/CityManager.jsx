@@ -77,7 +77,6 @@ const CityManager = ({
   paradas,
   setParadas,
   tripStartDate = '',
-  tripEndDate = '',
   isReadOnlyMode = false,
   fotos = [],
   onRequestPhotos,
@@ -325,7 +324,8 @@ const CityManager = ({
             <div key={p.id ?? `parada-${index}-${p.nombre}`} className="flex flex-col">
               {index > 0 && (
                 <div className="flex items-center justify-center gap-1.5 py-2">
-                  {TRANSPORT_OPTIONS.map(({ value, Icon, fallback }) => {
+                  {TRANSPORT_OPTIONS.map((option) => {
+                    const { value, Icon, fallback } = option;
                     const active = p.transporte === value;
                     return (
                       <button
@@ -491,7 +491,8 @@ const CityManager = ({
                       <MapPin size={14} className="text-[#FF6B35]" /> {t('stopDrawer.placesTitle', 'Lugares y Rincones')}
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
-                      {PLACE_CATEGORIES.map(({ value, Icon, fallback }) => {
+                      {PLACE_CATEGORIES.map((option) => {
+                        const { value, Icon, fallback } = option;
                         const activeCat = lugarDraft.categoria === value;
                         return (
                           <button key={value} type="button" onClick={() => { setLugarDraft(index, { categoria: value }); setLugarEmojis((prev) => ({ ...prev, [index]: PLACE_CATEGORY_EMOJI[value] })); }} disabled={isReadOnlyActive} aria-pressed={activeCat} className={cn('min-h-[44px] inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[0.72rem] font-bold transition-all', activeCat ? 'border-mutedTeal bg-mutedTeal/10 text-mutedTeal' : 'border-slate-200 bg-white text-slate-600')}>

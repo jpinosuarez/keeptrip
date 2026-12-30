@@ -29,7 +29,6 @@ const EdicionContextSection = ({
   companionDraft,
   companionResults,
   onCompanionSearch,
-  onAddCompanionFreeform,
   onAddCompanionFromResult,
 }) => {
   const [showCustomStyle, setShowCustomStyle] = useState(false);
