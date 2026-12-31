@@ -18,7 +18,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { CountryFlag } from '@shared/ui/components/CountryFlag';
-import EmptyStateCard from '@shared/ui/components/EmptyStateCard';
+import EmptyState from '@shared/ui/components/EmptyState';
 import { getLocalizedCountryName } from '@shared/lib/utils/countryI18n';
 import { cn } from '@shared/lib/utils/cn';
 import { formatLocalizedNumber, formatKmValue } from '@shared/lib/utils/numberUtils';
@@ -86,19 +86,17 @@ const TravelStatsDashboard = ({ trips = [], tripData = {}, userProfile = null })
   if (!analytics.hasTrips) {
     return (
       <div className="w-full py-8 flex justify-center px-4">
-        <EmptyStateCard
+        <EmptyState
           icon={Globe2}
-          accentColor="orange"
+          iconTone="accent"
           title={t('statsDashboard.emptyTitle', 'Tu historia aún no tiene estadísticas')}
           description={t(
             'statsDashboard.emptyMessage',
             'Registra tu primera aventura y descubre tus continentes, distancias y días de viaje.'
           )}
-          primaryAction={{
-            label: t('statsDashboard.emptyCta', 'Registrar primera aventura'),
-            onClick: () => navigate('/trips'),
-            icon: ArrowRight,
-          }}
+          ctaLabel={t('statsDashboard.emptyCta', 'Registrar primera aventura')}
+          ctaIcon={ArrowRight}
+          onCtaClick={() => navigate('/trips')}
         />
       </div>
     );

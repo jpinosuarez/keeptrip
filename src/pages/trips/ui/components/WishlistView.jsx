@@ -49,15 +49,15 @@ const WishlistView = ({
   // POPULATED — local filter bar + grid (or no-results fallback).
   return (
     <div className="flex flex-col w-full">
-      <div className="mb-6 flex w-full min-w-[240px] sm:w-[380px] shrink-0 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs focus-within:border-[#45B0A8] focus-within:ring-2 focus-within:ring-[#45B0A8]/20 transition-all">
-        <Search size={16} className="text-slate-400 shrink-0" />
+      <div className="mb-6 flex items-center min-h-[44px] w-full sm:max-w-[400px] rounded-full border border-slate-200/90 bg-white px-4 gap-2.5 shadow-2xs focus-within:border-[#45B0A8] focus-within:ring-2 focus-within:ring-[#45B0A8]/20 transition-all">
+        <Search size={18} className="text-text-secondary shrink-0" />
         <input
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('dashboard:wishlist.searchPlaceholder', 'Filtrar destinos guardados...')}
           aria-label={t('dashboard:wishlist.searchAria', 'Buscar en tu Wishlist')}
-          className="w-full min-w-[160px] flex-1 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+          className="border-none bg-transparent text-sm text-slate-800 w-full min-w-0 flex-1 outline-none focus:ring-0 placeholder:text-slate-400"
         />
         {query && (
           <button
@@ -65,9 +65,9 @@ const WishlistView = ({
             onClick={() => setQuery('')}
             aria-label={t('dashboard:wishlist.clear', 'Limpiar filtro')}
             title={t('dashboard:wishlist.clear', 'Limpiar filtro')}
-            className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
+            className="border-none bg-transparent cursor-pointer text-text-secondary min-h-[44px] min-w-[44px] flex items-center justify-center p-0 shrink-0"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         )}
       </div>
