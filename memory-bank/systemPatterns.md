@@ -42,7 +42,7 @@
 - Colors: `#FF6B35` (CTA), `#45B0A8`, `#2C3E50`, `#F8FAFC` (bg), `#FFFFFF` (surface), `#E2E8F0` (border).
 - Type: `Plus Jakarta Sans` / `Inter` / `JetBrains Mono`. **No Serif.** 8px grid (4px micro-only).
 - Official shadow `0 4px 20px rgba(0,0,0,0.07)`; glassmorphism `blur(12px)` **only** on fixed floating bars.
-- Fluid containers: `min(100%, 400px)` per `docs/Sistema_Visual_Base_Keeptrip.md` — reconcile the `420px` value in `.clinerules` §5 later (documentation-only discrepancy).
+- Fluid containers: `min(100%, 420px)` per `docs/Sistema_Visual_Base_Keeptrip.md`, aligned with `.clinerules` §5 (reconciled in Etapa A.4).
 - Touch ≥ 44×44px; `active:scale-[0.98]`; `lucide-react` `strokeWidth={2}`; `CountryEmblem3D` for country emblems.
 - `<EmptyState />` metaphors: **Globe** = "Sin Viajes" (aspirational), **Telescope** = "Sin resultados de búsqueda" (exploration). `/map` shows the Wishlist empty state when the traveler only has wishlist entries.
 

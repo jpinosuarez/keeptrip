@@ -36,7 +36,9 @@ const EdicionHighlightsSection = ({ t, formData, setFormData, paradas = [] }) =>
         <Sparkles size={15} className="text-[#FF6B35]" /> {t('details.trilogyTitle', 'La Trilogía del Viaje')}
       </h3>
 
-      {fields.map(({ key, label, placeholder, Icon, suggestions }) => (
+      {fields.map((field) => {
+        const { key, label, placeholder, Icon, suggestions } = field;
+        return (
         <div key={key} className="flex flex-col gap-1.5">
           <label className="flex items-center gap-1.5 text-[0.75rem] font-bold text-slate-600">
             <Icon size={13} className="text-[#FF6B35]" /> {label}
@@ -66,7 +68,8 @@ const EdicionHighlightsSection = ({ t, formData, setFormData, paradas = [] }) =>
             </div>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

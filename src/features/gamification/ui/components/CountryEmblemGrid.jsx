@@ -101,7 +101,8 @@ export default function CountryEmblemGrid({ emblems = [], allEmblemsWithLocked =
     <div className="w-full max-w-6xl mx-auto space-y-6" data-testid="country-emblem-grid">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 sm:flex-wrap" role="tablist">
-          {filters.map(({ id, Icon, labelKey, defaultLabel, activeClass }) => {
+          {filters.map((filter) => {
+            const { id, Icon, labelKey, defaultLabel, activeClass } = filter;
             const isActive = activeFilter === id;
             const countSuffix =
               id === 'discovered'

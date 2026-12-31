@@ -24,7 +24,7 @@ Datos Técnicos: JetBrains Mono, monospace. Solo para coordenadas o datos precis
 El diseño sigue la estética de Bento Grid (tarjetas modulares).
 La Regla del 8 (Espaciado Sistémico):
 Escala Estricta: Todo padding, margin y gap debe ser múltiplo de 8px (8, 16, 24, 32, 48, 64). Se permite 4px solo para micro-ajustes excepcionales.
-Contenedores Fluidos: Uso obligatorio de la función min() en CSS para evitar overflows en móviles (ej. width: min(100%, 400px);).
+Contenedores Fluidos: Uso obligatorio de la función min() en CSS para evitar overflows en móviles (ej. width: min(100%, 420px);).
 Bordes Redondeados (Border Radius):
 Micro-elementos (xs/sm): 4px a 8px (Banderas, chips).
 Tarjetas secundarias (md/lg): 12px a 16px (Ítems de listas).

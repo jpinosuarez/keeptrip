@@ -8,8 +8,6 @@ import { normalizeCountryCode } from '@shared/lib/utils/countryUtils';
 
 // ==================== HELPERS ====================
 
-const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
-
 /**
  * Optional string that treats empty/whitespace/null input as `undefined`, so
  * `.optional()` safely passes instead of triggering `.min(1)` Zod errors.

@@ -71,7 +71,7 @@ Use this exact index to locate files directly without running global `grep` or d
 - **Trip Editor (`features/viajes/editor/`):** Hooks `useEdicionModalLifecycle.js`, `useAutoSaveEditor.js`, `useEdicionModalSave.js`, `useEdicionGalleryManager.js`, `useEdicionCompanions.js`, `useVirtualKeyboard.js` (+ tests); UI `EdicionModal.jsx`, `EditorFocusPanel.jsx`, and components `EdicionHeaderSection`, `EditableTripHeader`, `EditorTabBar.jsx`, `EdicionParadasSection`, `CityManager`, `EdicionContextSection`, `EdicionHighlightsSection`, `EdicionNotesSection`, `EdicionGallerySection`, `CoverPickerModal`, `CuratedCoverPicker`, `AccordionSection`, `InvisibleInput`.
 - **Trip Viewer (`features/viajes/viewer/`):** Hooks `useDocumentaryState.js`, `useVisorViajeData.js`, `useVisorViajeGallery.js`, `useVisorViajeStory.js`, `useVisorViajeUI.js`; UI `VisorViaje.jsx`, `RouteMap.jsx`, `ContextCard.jsx`, and components `DocumentaryHero`, `VisorHero`, `VisorRouteLayout`, `VisorDestinoLayout`, `VisorTimelineSection`, `VisorStorySection`, `VisorContextSection`, `VisorGallerySection`, `VisorFooterSection.jsx`, `TripStoriesPlayerModal.jsx`; lib `lib/buildTripStoryDeck.js`.
 - **Interactive Map (`features/mapa/`):** `HomeMap.jsx`, `MapaView.jsx`, `SpinGlobe.js`, `MiniMapaRuta.jsx`, `MapEmptyState.jsx`, `TripRoster.jsx`, `TripRosterItem.jsx`.
-- **Gamification (`features/gamification/`):** Model `travelerLevel.js`, `achievementDefinitions.js`, `achievementsEngine.js`, `useAchievements.js`, `useLogStats.js`, `countryEmblemsCatalog.js`, `data/countryEmblemsCatalog.json`, `travelAnalytics.js`, `hooks/useTravelAnalytics.js`, `devGodModeSimulation.js`, `useDevGodMode.js`; UI `TravelerHub.jsx`, `TravelerProgress.jsx`, `AchievementsGrid.jsx`, `AchievementCard.jsx`, `TravelStatsDashboard.jsx`, and components `CelebrationQueue.jsx`, `LevelUpModal.jsx`, `CountryEmblem3D.jsx`, `CountryEmblemCard.jsx`, `CountryEmblemGrid.jsx`, `CountryEmblemModal.jsx`, `emblemThemeStyles.js`.
+- **Gamification (`features/gamification/`):** Model `travelerLevel.js`, `travelerRank.js`, `achievementDefinitions.js`, `achievementsEngine.js`, `useAchievements.js`, `useLogStats.js`, `countryEmblemsCatalog.js`, `data/countryEmblemsCatalog.json`, `travelAnalytics.js`, `hooks/useTravelAnalytics.js`, `devGodModeSimulation.js`, `useDevGodMode.js`; UI `TravelerHub.jsx`, `TravelerProgress.jsx`, `AchievementsGrid.jsx`, `AchievementCard.jsx`, `TravelStatsDashboard.jsx`, and components `CelebrationQueue.jsx`, `LevelUpModal.jsx`, `CountryEmblem3D.jsx`, `CountryEmblemCard.jsx`, `CountryEmblemGrid.jsx`, `CountryEmblemModal.jsx`, `emblemThemeStyles.js`.
 - **Invitations (`features/invitations/`):** `invitationsService.js`, `useInvitations.js`, `InvitationsList.jsx` (+ tests).
 - **Search (`features/search/`):** `useDebounce.js`, `useSearchHistory.js`, `SearchModal`, `SearchPalette`, `RichResultCard`.
 - **Admin Controls (`features/admin-controls/`):** `operationalFlagsRepository.js`, `operationalLevels.js`, `OperationalControlsSection.jsx` (+ test).
@@ -93,7 +93,7 @@ Use this exact index to locate files directly without running global `grep` or d
 - **Config & Styles:** `featureFlags.js`, `theme.js`, `styles/index.css`, `styles/mobile-polish.css`.
 - **Geo & Utils:** `mapRoutes.js`, `mapLanguage.js`, `mapBounds.js`, `placeFeature.js`, `viajeUtils.js`, `countryUtils.js`, `countryI18n.js`, `imageUtils.js`, `shareUtils.js`, `numberUtils.js`, `conquestTheme.js`, `wishlist/wishlistUtils.js`, `cn.js`, `logger.js`.
 - **Hooks:** `useActiveParada`, `useAppShellComposition`, `useAppViewGuards`, `useDocumentTitle`, `useGaleriaViaje`, `useLugarSelectionDraft`, `useOperationalFlags`, `useViajeCrudHandlers`, `useWindowSize`.
-- **Shared UI:** `BottomSheet/*`, `ConfirmModal/*`, `ErrorBoundary/*`, `GalleryGrid.jsx`, `GalleryUploader.jsx`, `StoryExportTemplate.jsx`, `ShareStoryButton.jsx`, `WorldMapSVG.jsx`, `DocumentaryFlagHero.jsx`, `DashboardSkeleton.jsx`, `Skeletons.jsx`, `PageLoader.jsx`, `PortalDropdown`, `InfoTooltip.jsx`, `OfflineBanner/*`, `PWAUpdatePrompt/*`, `ReadOnlyModeBanner.jsx`, `OperationalMapFallback.jsx`, `MaintenanceScreen.jsx`, `CountrySearchSelect.jsx`, `CityAutocompleteInput.jsx`, `brand/BrandLogo.jsx`, `brand/BrandIsotype.jsx`, `legal/LegalDocumentViewer.jsx`.
+- **Shared UI:** `EmptyState.jsx` (unified empty state, `max-w-[420px]`, tones accent/teal/charcoal; `EmptyStateCard.jsx` still used only by `CountryEmblemGrid.jsx:169`), `BottomSheet/*`, `ConfirmModal/*`, `ErrorBoundary/*`, `GalleryGrid.jsx`, `GalleryUploader.jsx`, `StoryExportTemplate.jsx`, `ShareStoryButton.jsx`, `WorldMapSVG.jsx`, `DocumentaryFlagHero.jsx`, `DashboardSkeleton.jsx`, `Skeletons.jsx`, `PageLoader.jsx`, `PortalDropdown`, `InfoTooltip.jsx`, `OfflineBanner/*`, `PWAUpdatePrompt/*`, `ReadOnlyModeBanner.jsx`, `OperationalMapFallback.jsx`, `MaintenanceScreen.jsx`, `CountrySearchSelect.jsx`, `CityAutocompleteInput.jsx`, `brand/BrandLogo.jsx`, `brand/BrandIsotype.jsx`, `legal/LegalDocumentViewer.jsx`.
 - **Dev Tooling (`src/shared/dev/`, gated by `ENABLE_DEV_TOOLS` = `import.meta.env.DEV`):** `ui/DevFloatingMenu.jsx`, `ui/DevLaunchDock.jsx`, `ui/DevSeedControls.jsx`, `seedDevData.js`, `devMenuState.js`, `devGamificationOverride.js`, `ensureDevSession.js`, `mockRichTrips.js`, `mockTravelerData.js`.
 
 ---
@@ -148,7 +148,7 @@ Google's **`release-please`** bot automates version bumps, changelogs and tags o
 - **Validation:** `zod ^4.3.6` (boundary validation) + JSDoc.
 - **Testing:** Vitest `^4.0.18`, `@playwright/test ^1.41.1`, Testing Library, `@firebase/rules-unit-testing ^5.0.0`.
 - **Language:** **JS/JSX + JSDoc + Zod — NO TypeScript migration** (no `.ts`/`.tsx`, no `tsconfig`).
-- **Repo scale:** **425** tracked files, **60** test/spec files.
+- **Repo scale:** **434** tracked files, **66** test/spec files.
 
 ---
 
@@ -222,8 +222,8 @@ Snapshot matching `src/shared/config/featureFlags.js` (verbatim):
 ---
 
 ## 🧹 14. ESLINT BASELINE & VERIFICATION
-- Full `npm run lint` currently fails on **pre-existing** debt (`37` errors / `7` warnings in files outside the active milestone). Do not fix unrelated lint debt inside a scoped task.
-- Verify scoped edits with targeted `npx eslint <changed-files>` + `npm run build`. A real `npm run verify` (lint + i18n parity + anti-copy grep + relative-import scan) is planned for **Etapa A.4** (not yet implemented).
+- ESLint is **`0 errors / 0 warnings`** repo-wide on `chore/a4-polish-verify-and-lint` (Etapa A.4). Keep it there: verify scoped edits with targeted `npx eslint <changed-files>` + `npm run build`. Known JSX blind spot: `varsIgnorePattern: '^[A-Z_]'` ignores `const Icon` but not destructured `({ Icon }) => …` params — hoist to `const` (tooling fix queued for **A.5c Wave 2**).
+- **`npm run verify`** is active (`"verify": "node scripts/verify.mjs"`, A.4e): 4/4 checks — (1) ESLint `0/0`, (2) dynamic 13-namespace `es`/`en` leaf-key parity incl. `_one`/`_other`, (3) anti-copy scan (minimal documented allowlist: `src/assets/sellos/`, dead-code `LevelUpModal.jsx`, two exact internal nav-item IDs in `Sidebar.jsx:51,316`), (4) deep-relative-import scan (8 `file::specifier` entries). `npm run build` and `npm run test:unit` stay separate gates.
 
 ---
 

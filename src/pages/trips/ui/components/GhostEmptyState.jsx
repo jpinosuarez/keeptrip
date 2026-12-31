@@ -2,11 +2,11 @@ import React from 'react';
 import { Globe, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useUI } from '@app/providers/UIContext';
-import EmptyStateCard from '@shared/ui/components/EmptyStateCard';
+import EmptyState from '@shared/ui/components/EmptyState';
 
 /**
- * GhostEmptyState — first-run archive empty state. Cleanly consumes the canonical
- * <EmptyStateCard /> inside a centered full-width wrapper. Because it renders as
+ * GhostEmptyState — first-run archive empty state. Composes the canonical
+ * <EmptyState /> inside a centered full-width wrapper. Because it renders as
  * <GhostEmptyState /> (no props) in some callers, it accepts an optional
  * onCreateTrip and falls back to opening the global search palette.
  */
@@ -17,16 +17,14 @@ export default function GhostEmptyState({ onCreateTrip }) {
 
   return (
     <div className="w-full py-8 px-4 flex justify-center" data-testid="ghost-empty-state">
-      <EmptyStateCard
+      <EmptyState
         icon={Globe}
-        accentColor="orange"
+        iconTone="accent"
         title={t('welcome.emptyStateTitle', 'El Comienzo de tu Legado')}
         description={t('welcome.recentPlaceholder', 'Tus aventuras recientes aparecerán aquí')}
-        primaryAction={{
-          label: t('welcome.createTrip', 'Crear viaje'),
-          onClick: handleCreate,
-          icon: Plus,
-        }}
+        ctaLabel={t('welcome.createTrip', 'Crear viaje')}
+        ctaIcon={Plus}
+        onCtaClick={handleCreate}
       />
     </div>
   );

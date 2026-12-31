@@ -57,7 +57,7 @@ const TripsPage = () => {
   const [filters, setFilters] = useState(() => ({
     viewMode: getInitialViewMode(),
     year: 'all',
-    country: 'all',
+    country: normalizeCountryCode(searchParams.get('country')) || 'all',
     scope: 'all',
     duration: 'all',
     curation: 'all',
@@ -65,17 +65,10 @@ const TripsPage = () => {
     sort: 'recent',
   }));
 
-  // Deep-link: /trips?country=AR (from CountryEmblemModal) → filter + trips tab.
-  const countryParam = searchParams.get('country');
-
-  useEffect(() => {
-    if (!countryParam) return;
-    const normalized = normalizeCountryCode(countryParam);
-    if (normalized) {
-      setFilters((prev) => (prev.country === normalized ? prev : { ...prev, country: normalized }));
-      setActiveTab('trips');
-    }
-  }, [countryParam]);
+  // Deep-link (/trips?country=IT from /map or /hub) is applied by the lazy
+  // `filters` initializer above. No effect is used, so there is no
+  // set-state-in-effect; later URL changes stay in sync through the filter
+  // handlers (handleFiltersChange / handleClearFilters).
 
   const trips = useMemo(() => data.bitacora ?? [], [data.bitacora]);
   const tripData = useMemo(() => data.bitacoraData ?? {}, [data.bitacoraData]);

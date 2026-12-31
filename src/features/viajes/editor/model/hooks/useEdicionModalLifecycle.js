@@ -3,7 +3,6 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@shared/firebase';
 import {
   generarTituloInteligente,
-  parseFlexibleDate,
   normalizeToIsoDate,
   resolveCoverPhotoUrl,
   calcularRangoFechasParadas,

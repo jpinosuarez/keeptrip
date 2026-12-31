@@ -156,7 +156,6 @@ export const acceptInvitation = async ({ db: _db, invitationId, acceptorUid }) =
       if (verifySnap.exists() && verifySnap.data()?.status === 'accepted') break;
       attempts += 1;
       // small delay to allow emulator to reflect committed writes
-      // eslint-disable-next-line no-await-in-loop
       await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
     }
 

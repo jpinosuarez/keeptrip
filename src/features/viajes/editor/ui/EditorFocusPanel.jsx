@@ -27,6 +27,12 @@ import EdicionNotesSection from './components/EdicionNotesSection';
 import EdicionGallerySection from './components/EdicionGallerySection';
 import EditorTabBar from './components/EditorTabBar';
 
+// Module-level no-op. Using a shared constant (instead of an inline
+// `() => {}` fallback) keeps `pushToast` reference-stable across renders,
+// which preserves the save-callback dependency contract without a useMemo
+// wrapper or an eslint-disable.
+const NOOP = () => {};
+
 /**
  * EditorFocusPanel: Desktop slide-over + Mobile full-screen sheet
  * with manual save (explicit, no auto-save) and keyboard shortcuts.
@@ -60,7 +66,7 @@ const EditorFocusPanel = ({
   const isReadOnlyMode = Boolean(appReadonlyMode) || operationalLevel >= 3;
   const { usuario, userProfile, eliminarDeWishlist } = useAuth();
   const { pushToast: pushToastFromContext } = useToast();
-  const pushToast = pushToastFromContext || (() => {});
+  const pushToast = pushToastFromContext || NOOP;
   const uploadCtx = useUpload();
   const usuarioUid = usuario?.uid || null;
   const [isSavingManual, setIsSavingManual] = useState(false);
@@ -90,7 +96,7 @@ const EditorFocusPanel = ({
   const [localParadas, setLocalParadas] = useState([]);
   const [localGalleryFiles, setLocalGalleryFiles] = useState([]);
   const [localGalleryPortada, setLocalGalleryPortada] = useState(0);
-  const [localCaptionDrafts, setLocalCaptionDrafts] = useState({});
+  const [, setLocalCaptionDrafts] = useState({});
 
   const effectiveFormData = formData ?? localFormData;
   const formDataWithFallback = {

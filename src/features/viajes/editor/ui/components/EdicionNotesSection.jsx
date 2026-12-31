@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Sparkles, ChevronDown, Plus } from 'lucide-react';
-import { cn } from '@shared/lib/utils/cn';
 
 const EdicionNotesSection = ({ t, formData, setFormData, texto, onChange, isBusy }) => {
   const value = formData?.texto ?? texto ?? '';

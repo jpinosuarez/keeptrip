@@ -16,6 +16,8 @@ import {
 import { ENABLE_GAMIFICATION } from '@shared/config';
 import { useDevGodMode } from './useDevGodMode';
 import { useAuth } from '@app/providers/AuthContext';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '@shared/firebase';
 
 // -----------------------------------------------------------------------------
 // Seen-once persistence (Etapa A.3b).
@@ -89,8 +91,6 @@ export const syncSeenToFirestore = (uid, state) => {
   if (!uid || typeof window === 'undefined') return Promise.resolve(false);
   return Promise.resolve()
     .then(async () => {
-      const { doc, setDoc } = await import('firebase/firestore');
-      const { db } = await import('@shared/firebase');
       await setDoc(
         doc(db, 'usuarios', uid),
         { celebratedAchievements: { ...state } },
@@ -109,8 +109,6 @@ export const syncSeenToFirestore = (uid, state) => {
 export const loadSeenFromFirestore = async (uid) => {
   if (!uid || typeof window === 'undefined') return { ok: false, data: null };
   try {
-    const { doc, getDoc } = await import('firebase/firestore');
-    const { db } = await import('@shared/firebase');
     const snap = await getDoc(doc(db, 'usuarios', uid));
     if (!snap.exists()) return { ok: true, data: null };
     const data = snap.data()?.celebratedAchievements;

@@ -65,11 +65,22 @@ describe('TravelStatsWidget', () => {
 
     const kmValue = screen.getByText(/980 km/);
     expect(kmValue).toHaveClass('font-mono', 'text-slate-900');
+    // A.4g: the mono metric value must never wrap ("3.446 km" onto 2 lines).
+    expect(kmValue).toHaveClass('whitespace-nowrap');
   });
 
   it('renders empty state when there are no completed trips', () => {
     renderWidget({ ...mockLogStats, completedTrips: 0 });
 
     expect(screen.getByText('Your next journey awaits')).toBeInTheDocument();
+  });
+
+  it('renders the trailing CTA with a mobile-safe tap target and a no-wrap label', () => {
+    renderWidget(mockLogStats);
+
+    const cta = screen.getByRole('button', { name: /View more statistics/i });
+    // A.4g: full-width on mobile (wraps below the metrics), auto on sm+, 44px
+    // tap target, and a label that never wraps/clips on the right edge.
+    expect(cta).toHaveClass('min-h-[44px]', 'whitespace-nowrap', 'w-full', 'sm:w-auto');
   });
 });

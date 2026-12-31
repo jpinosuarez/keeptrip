@@ -18,7 +18,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { CountryFlag } from '@shared/ui/components/CountryFlag';
-import EmptyStateCard from '@shared/ui/components/EmptyStateCard';
+import EmptyState from '@shared/ui/components/EmptyState';
 import { getLocalizedCountryName } from '@shared/lib/utils/countryI18n';
 import { cn } from '@shared/lib/utils/cn';
 import { formatLocalizedNumber, formatKmValue } from '@shared/lib/utils/numberUtils';
@@ -47,14 +47,17 @@ const Card = ({ className, children }) => (
   </div>
 );
 
-const SectionTitle = ({ icon: Icon, children }) => (
-  <div className="flex items-center gap-2 mb-3">
-    <Icon size={16} className="text-atomicTangerine" aria-hidden="true" />
-    <h3 className="m-0 text-[0.78rem] font-extrabold uppercase tracking-widest text-charcoalBlue font-heading">
-      {children}
-    </h3>
-  </div>
-);
+const SectionTitle = (props) => {
+  const { icon: Icon, children } = props;
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <Icon size={16} className="text-atomicTangerine" aria-hidden="true" />
+      <h3 className="m-0 text-[0.78rem] font-extrabold uppercase tracking-widest text-charcoalBlue font-heading">
+        {children}
+      </h3>
+    </div>
+  );
+};
 
 const TravelStatsDashboard = ({ trips = [], tripData = {}, userProfile = null }) => {
   const { t, i18n } = useTranslation('hub');
@@ -83,19 +86,17 @@ const TravelStatsDashboard = ({ trips = [], tripData = {}, userProfile = null })
   if (!analytics.hasTrips) {
     return (
       <div className="w-full py-8 flex justify-center px-4">
-        <EmptyStateCard
+        <EmptyState
           icon={Globe2}
-          accentColor="orange"
+          iconTone="accent"
           title={t('statsDashboard.emptyTitle', 'Tu historia aún no tiene estadísticas')}
           description={t(
             'statsDashboard.emptyMessage',
             'Registra tu primera aventura y descubre tus continentes, distancias y días de viaje.'
           )}
-          primaryAction={{
-            label: t('statsDashboard.emptyCta', 'Registrar primera aventura'),
-            onClick: () => navigate('/trips'),
-            icon: ArrowRight,
-          }}
+          ctaLabel={t('statsDashboard.emptyCta', 'Registrar primera aventura')}
+          ctaIcon={ArrowRight}
+          onCtaClick={() => navigate('/trips')}
         />
       </div>
     );

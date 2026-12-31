@@ -7,6 +7,18 @@ import { useTranslation } from 'react-i18next';
 import CountryEmblem3D from './CountryEmblem3D';
 import { getLocalizedCountryName } from '@shared/lib/utils/countryI18n';
 
+/**
+ * Resolve a badge's localized title from `hub.json`, falling back to a
+ * humanized id when the translation is unavailable. Uses `i18n.exists` (rather
+ * than `t(key, { defaultValue })`) so environments whose i18n mock ignores
+ * `defaultValue` still render the humanized fallback.
+ */
+const localizeBadgeTitle = (t, i18n, id) => {
+  const key = `hub:achievements.${id}`;
+  const humanized = id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return i18n?.exists?.(key) ? t(key) : humanized;
+};
+
 let confettiLoader;
 
 // Dependency-free `prefers-reduced-motion` detection (works in SSR and in test
@@ -77,7 +89,7 @@ const LevelUpCard = ({ level, t }) => (
   </div>
 );
 
-const AchievementUnlockCard = ({ achievement, t }) => {
+const AchievementUnlockCard = ({ achievement, t, i18n }) => {
   const tierColor = TIER_COLORS[achievement.tier] || COLORS.atomicTangerine;
   return (
     <div style={cardStyles.content}>
@@ -90,7 +102,7 @@ const AchievementUnlockCard = ({ achievement, t }) => {
       </Motion.div>
       <h2 style={cardStyles.title}>{t('hub:achievements.unlocked')}</h2>
       <p style={{ ...cardStyles.highlight, color: tierColor }}>
-        {achievement.id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+        {localizeBadgeTitle(t, i18n, achievement.id)}
       </p>
       <div
         style={{
@@ -156,7 +168,7 @@ const CountryDiscoverCard = ({ item, t, i18n }) => {
   );
 };
 
-const SummaryCard = ({ celebrations, t }) => (
+const SummaryCard = ({ celebrations, t, i18n }) => (
   <div style={cardStyles.summaryList} data-testid="celebration-summary-list">
     <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
       <Trophy size={28} strokeWidth={2} color={COLORS.atomicTangerine} />
@@ -167,7 +179,7 @@ const SummaryCard = ({ celebrations, t }) => (
       const icon = c.data.icon;
       const label = isLevel
         ? t('hub:celebration.levelPrefix', { label: c.data.label })
-        : c.data.id.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+        : localizeBadgeTitle(t, i18n, c.data.id);
       return (
         <div
           key={`${c.type}-${c.data?.id ?? i}`}
@@ -276,10 +288,10 @@ const CelebrationQueue = ({ celebrations, onDismiss, onDismissAll }) => {
   if (!current) return null;
 
   const renderCard = () => {
-    if (showSummary) return <SummaryCard celebrations={celebrations} t={t} />;
+    if (showSummary) return <SummaryCard celebrations={celebrations} t={t} i18n={i18n} />;
     if (isCountryDiscovery) return <CountryDiscoverCard item={current} t={t} i18n={i18n} />;
     if (current.type === 'level-up') return <LevelUpCard level={current.data} t={t} />;
-    return <AchievementUnlockCard achievement={current.data} t={t} />;
+    return <AchievementUnlockCard achievement={current.data} t={t} i18n={i18n} />;
   };
 
   const ctaLabel = showSummary

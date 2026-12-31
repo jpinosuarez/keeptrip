@@ -22,7 +22,8 @@ const EditorTabBar = ({ t, activeTab, onChange, stopsCount = 0, photosCount = 0 
       aria-label={t('tabs.ariaLabel', 'Editor sections')}
       className="sticky top-0 z-10 grid grid-cols-3 gap-1 bg-surface border-b border-border px-2 py-2"
     >
-      {tabs.map(({ id, Icon, label, count }) => {
+      {tabs.map((tab) => {
+        const { id, Icon, label, count } = tab;
         const active = activeTab === id;
         return (
           <button

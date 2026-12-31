@@ -29,7 +29,6 @@ export function GalleryUploader({
   // Keep object-URL previews in sync with the current `files` array and revoke
   // any URL that no longer has a matching file.
   useEffect(() => {
-    const current = new Set(files);
     setPreviews((prev) => {
       const map = new Map(prev.map((p) => [p.file, p.url]));
       const next = files.map((file) => {
@@ -49,7 +48,6 @@ export function GalleryUploader({
       });
       return next;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files]);
 
   useEffect(() => {

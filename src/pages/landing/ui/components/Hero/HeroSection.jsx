@@ -9,19 +9,6 @@ import InteractiveCardStack from './InteractiveCardStack';
 
 const AuthModal = React.lazy(() => import('@features/auth/ui/AuthModal'));
 
-const springTransition = { type: 'spring', damping: 20, stiffness: 100 };
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: springTransition },
-};
-
-const hoverScaleVariants = {
-  ...itemVariants,
-  hover: { scale: 1.02, y: -2, boxShadow: '0 12px 28px rgba(255, 126, 66, 0.5)' },
-  tap: { scale: 0.95 },
-};
-
 const HeroSection = () => {
   const { usuario: user, login } = useAuth();
   const navigate = useNavigate();

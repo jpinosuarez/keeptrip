@@ -53,7 +53,7 @@ While `ENABLE_MONETIZATION = false`: **no** `"Próximamente"` payment banners, *
 ## 6. Accessibility & mobile ergonomics
 - Touch targets ≥ 44×44px; primary CTAs `min-width: 240px`.
 - `active:scale-[0.98]` tactile feedback; no horizontal scroll at 360–414px.
-- Fluid containers `min(100%, 400px)`; iOS safe-area insets respected.
+- Fluid containers `min(100%, 420px)`; iOS safe-area insets respected.
 - Multilingual `es`/`en` (13 namespaces) via `useTranslation()`.
 
 ## 7. Related documents

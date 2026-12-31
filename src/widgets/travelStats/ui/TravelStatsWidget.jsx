@@ -115,24 +115,27 @@ const TravelStatsWidget = ({ logStats = null, ariaLabel, containerClassName = 'w
         </button>
 
         {/* Metric cells — uniform typography */}
-        {items.map(({ key, Icon, value, label }) => (
-          <button
-            key={key}
-            {...interactiveProps}
-            aria-label={label}
-            className="flex flex-col items-start justify-center flex-1 min-w-[72px] min-h-[44px] bg-transparent border-none p-0 text-left cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-default"
-          >
-            <span className="flex items-center gap-1 mb-1 min-w-0">
-              <Icon size={16} className="text-atomicTangerine shrink-0" />
-              <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400 leading-tight truncate">
-                {label}
+        {items.map((item) => {
+          const { key, Icon, value, label } = item;
+          return (
+            <button
+              key={key}
+              {...interactiveProps}
+              aria-label={label}
+              className="flex flex-col items-start justify-center flex-1 min-w-[72px] min-h-[44px] bg-transparent border-none p-0 text-left cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-default"
+            >
+              <span className="flex items-center gap-1 mb-1 min-w-0">
+                <Icon size={16} className="text-atomicTangerine shrink-0" />
+                <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400 leading-tight truncate">
+                  {label}
+                </span>
               </span>
-            </span>
-            <span className="text-sm md:text-base font-bold font-mono text-slate-900 leading-none">
-              {value}
-            </span>
-          </button>
-        ))}
+              <span className="text-sm md:text-base font-bold font-mono text-slate-900 leading-none whitespace-nowrap">
+                {value}
+              </span>
+            </button>
+          );
+        })}
 
         {/* Trailing action pill */}
         {isInteractive && (
@@ -140,7 +143,7 @@ const TravelStatsWidget = ({ logStats = null, ariaLabel, containerClassName = 'w
             type="button"
             onClick={openStats}
             aria-label={t('stats.viewMoreStats')}
-            className="shrink-0 ml-auto px-4 py-2 rounded-xl bg-[#FF6B35]/10 hover:bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/20 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="shrink-0 ml-auto w-full sm:w-auto justify-center min-h-[44px] whitespace-nowrap px-4 py-2 rounded-xl bg-[#FF6B35]/10 hover:bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/20 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {t('stats.viewMoreStats')}
             <ArrowRight size={14} />
