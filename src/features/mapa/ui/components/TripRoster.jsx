@@ -42,7 +42,7 @@ const countContinents = (trips = [], tripData = {}) => {
 };
 
 /* ── Roster Header (Traveler Identity Badge — no gamification) ─────────── */
-const RosterHeader = ({ paises, trips, tripData, isMobile, onToggle, isExpanded }) => {
+const RosterHeader = ({ trips, tripData, isMobile, onToggle, isExpanded }) => {
   const { t } = useTranslation('dashboard');
   const { usuario } = useAuth();
   const continentsCount = useMemo(() => countContinents(trips, tripData), [trips, tripData]);
@@ -74,7 +74,7 @@ const RosterHeader = ({ paises, trips, tripData, isMobile, onToggle, isExpanded 
       uniqueCountries: countries.size,
       totalStops: stops,
     };
-  }, [trips, tripData, paises]);
+  }, [trips, tripData]);
 
   const name = usuario?.displayName?.split(' ')[0] || t('fallbackName', 'Explorer');
 
@@ -329,7 +329,6 @@ const WishlistRow = ({ item, onSelect, onCreateTrip }) => {
 /* ── Main TripRoster Component ───────────────────────────────────────── */
 const TripRoster = ({
   trips = [],
-  paises = [],
   tripData = {},
   isMobile = false,
   activeTrip = null,
@@ -424,7 +423,6 @@ const TripRoster = ({
         </div>
 
         <RosterHeader
-          paises={paises}
           trips={trips}
           tripData={tripData}
           isMobile={true}
@@ -511,7 +509,6 @@ const TripRoster = ({
       }}
     >
       <RosterHeader
-        paises={paises}
         trips={trips}
         tripData={tripData}
         isMobile={false}
