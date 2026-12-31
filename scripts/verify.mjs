@@ -37,6 +37,22 @@ const COPY_ALLOWLIST = [
   'src/features/gamification/ui/components/LevelUpModal.jsx', // dead code, A.5c Ola 1
 ];
 
+// Exact-line allowlist for verified INTERNAL identifiers (NOT user-facing copy).
+// Each entry matches a specific `file` plus a distinctive substring of the code
+// line, so any NEW user-facing forbidden string in the same file STILL fails.
+const COPY_ALLOWLIST_ENTRIES = [
+  {
+    file: 'src/widgets/sidebar/ui/Sidebar.jsx',
+    match: "id: 'bitacora', icon: BookOpen",
+    reason: 'internal nav item id; rendered label is t(journal)',
+  },
+  {
+    file: 'src/widgets/sidebar/ui/Sidebar.jsx',
+    match: "['home', 'mapa', 'bitacora'].includes(item.id)",
+    reason: 'internal primary-tabs id list for the mobile bottom bar',
+  },
+];
+
 // Exact `file::specifier` allowlist for current deep relative imports.
 const DEEP_IMPORT_ALLOWLIST = new Set([
   'src/features/gamification/model/achievementsEngine.js::../../../assets/sellos/index',
@@ -182,7 +198,10 @@ console.log('\n[3/4] Anti-copy (forbidden brand terms in user-facing copy)');
         if (/^\s*(import|export)\b/.test(line) || /\bfrom\s+['"]/.test(line) || /\bimport\s*\(/.test(line)) return;
         if (/^\s*(\/\/|\/\*|\*)/.test(line)) return;
         const match = line.match(/['"`][^'"`]*(bit[áa]cora|pasaporte|sello)[^'"`]*['"`]/i);
-        if (match) fail(`${rel}:${idx + 1} forbidden term in string literal -> ${match[0].trim()}`);
+        if (!match) return;
+        const allowEntry = COPY_ALLOWLIST_ENTRIES.find((e) => e.file === rel && line.includes(e.match));
+        if (allowEntry) return; // verified internal identifier, not user-facing copy
+        fail(`${rel}:${idx + 1} forbidden term in string literal -> ${match[0].trim()}`);
       });
   }
   if (failures === prevFailures) ok('no forbidden brand terms in i18n values or src string literals');

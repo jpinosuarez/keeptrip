@@ -202,7 +202,7 @@ export const useViajes = () => {
         });
         notifyErrorThrottled(
           'viajes-subscription',
-          'No pudimos sincronizar tu bitacora. Reintentaremos automaticamente.'
+          'No pudimos sincronizar tus viajes. Reintentaremos automáticamente.'
         );
         setFetchError(snapshotError);
         setError(snapshotError);
@@ -218,7 +218,7 @@ export const useViajes = () => {
         const personales = prev.filter((item) => item.ownerId === userUid);
         const compartidos = prev.filter((item) => item.ownerId !== userUid && `${item.ownerId}/${item.id}` !== key);
         const next = [...personales, ...compartidos, { ...viaje, ownerId }];
-        console.log(`[E2E DEBUG] upsertSharedViaje: ${key}. Bitacora size: ${next.length}`);
+        console.log(`[E2E DEBUG] upsertSharedViaje: ${key}. Viajes size: ${next.length}`);
         setBitacoraData(construirBitacoraData(next, allStopsRef.current));
         return next;
       });
@@ -295,7 +295,7 @@ export const useViajes = () => {
           console.error('[E2E DEBUG] Error loading shared viajeSnap', sharedViajeError.message);
           notifyErrorThrottled(
             'shared-trip-subscription',
-            'Un viaje compartido no pudo actualizarse. Continuamos con el resto de tu bitacora.'
+            'Un viaje compartido no pudo actualizarse. Continuamos con el resto de tus viajes.'
           );
           removeSharedViaje({ ownerId, viajeId });
         });
