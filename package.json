@@ -16,6 +16,7 @@
     "deploy:staging:hosting": "npm run build:staging && firebase deploy --only hosting --project staging",
     "deploy:prod:hosting": "npm run build && firebase deploy --only hosting --project default",
     "lint": "eslint .",
+    "verify": "node scripts/verify.mjs",
     "preview": "vite preview",
     "preview:staging": "vite preview --mode staging",
     "test": "vitest run",
