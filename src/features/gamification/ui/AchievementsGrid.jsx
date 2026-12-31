@@ -65,7 +65,7 @@ export default function AchievementsGrid({
         >
           <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-bold uppercase tracking-wider mb-3">
             <Target className="text-[#FF6B35]" size={16} />
-            <span>{t('assistant.title', '🎯 Próximo Hito a tu Alcance')}</span>
+            <span>{t('assistant.title', 'Próximo Hito a tu Alcance')}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
