@@ -55,7 +55,7 @@ function MapaView({ paises = [], paradas = [], trips = [], tripData = {} }) {
   const spinGlobeRef = useRef(null);
   const identityMarkersRef = useRef([]);
   const cameraTargetRef = useRef(null);
-  const { userProfile, updateUserProfile } = useAuth() || {};
+  const { userProfile, updateUserProfile, cargando, loadingProfile } = useAuth() || {};
 
   // Granular identity slices: they change only when the geographic identity changes,
   // so the reactive map effect never re-runs on unrelated profile edits (e.g. avatar).
@@ -162,7 +162,13 @@ function MapaView({ paises = [], paradas = [], trips = [], tripData = {} }) {
   // Block 3.0 — Explorer is usable from the wishlist alone (0 completed trips).
   // Only show the blocking empty state when there are truly no trips AND no wishlist.
   const hasWishlist = wishlistItems.length > 0;
-  const showEmptyState = paises.length === 0 && !hasWishlist;
+  // Guard against the hydration flash: while the profile/auth is still settling
+  // we must NOT render the blocking empty state (the wishlist lives on the
+  // profile, so it is briefly unknown). Once loading clears, the real value
+  // recomputes. `paises.length === 0 && !hasWishlist` keeps Wishlist-only
+  // accounts on the usable map (no blocking empty state).
+  const isProfileLoading = Boolean(cargando || loadingProfile);
+  const showEmptyState = !isProfileLoading && paises.length === 0 && !hasWishlist;
 
   const showVisited = wishlistFilter !== 'wishlist';
   const showWishlist = wishlistFilter !== 'visitados';
