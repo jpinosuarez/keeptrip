@@ -54,6 +54,17 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+// Header.jsx creates its AuthModal chunk promise at module scope
+// (`const authModalPromise = import('@features/auth/ui/AuthModal')`).
+// Without this mock, the real AuthModal and its barrel deps
+// (`@shared/ui/components` -> `BottomSheet`, `LegalDocumentViewer`) keep
+// loading asynchronously past the end of these synchronous tests, which
+// makes Vitest throw EnvironmentTeardownError once jsdom is gone.
+// No test here renders or asserts AuthModal internals, so a null stub is enough.
+vi.mock('@features/auth/ui/AuthModal', () => ({
+  default: () => null,
+}));
+
 describe('Unified Mobile Top App Bar & Header', () => {
   afterEach(() => cleanup());
   beforeEach(() => {
