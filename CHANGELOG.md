@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.2.0](https://github.com/jpinosuarez/keeptrip/compare/v1.1.0...v1.2.0) (2026-12-31)
+
+
+### Features
+
+* **settings:** implement geographic identity section in settings ([8e28415](https://github.com/jpinosuarez/keeptrip/commit/8e28415eb4c7344d403cc2707c3449400766276f))
+* **trips:** finalize list view, 5D filters, custom dropdowns, and stories access (Block 2.2) ([#84](https://github.com/jpinosuarez/keeptrip/issues/84)) ([c37cf18](https://github.com/jpinosuarez/keeptrip/commit/c37cf18920a93fbac01bf0db52767d93adbc1831))
+* **trips:** refactor TripsPage and related components for better wishlist handling ([c2d6faf](https://github.com/jpinosuarez/keeptrip/commit/c2d6faf8123243f0c48f8a8bb54af1036cbd7893))
+* **ui:** create reusable CountryFlag component ([8e28415](https://github.com/jpinosuarez/keeptrip/commit/8e28415eb4c7344d403cc2707c3449400766276f))
+
+
+### Bug Fixes
+
+* **a4:** polish UI, localize 53 badges, clear ESLint and add npm run verify ([#95](https://github.com/jpinosuarez/keeptrip/issues/95)) ([6d40b64](https://github.com/jpinosuarez/keeptrip/commit/6d40b642fdfad10d464449ac63c2dd2f8e3464a5))
+* **auth:** guard cold-start settle race and isolate profile hydration ([#92](https://github.com/jpinosuarez/keeptrip/issues/92)) ([cc6a862](https://github.com/jpinosuarez/keeptrip/commit/cc6a86228752cb927b1d95f73dd49726af25a016))
+* **ci:** upgrade setup-java to v6 (JDK 25) and pin firebase-tools@16.0.1 ([#91](https://github.com/jpinosuarez/keeptrip/issues/91)) ([4e2406b](https://github.com/jpinosuarez/keeptrip/commit/4e2406b734f9e6cab2506f0504dc0bfbe96a3a7d))
+* **deps:** apply non-breaking npm audit fixes ([ad6b532](https://github.com/jpinosuarez/keeptrip/commit/ad6b5325ff22b619aefb9b94606b9559afcee017))
+* **deps:** apply non-breaking npm audit fixes ([#96](https://github.com/jpinosuarez/keeptrip/issues/96)) ([e917308](https://github.com/jpinosuarez/keeptrip/commit/e917308ad39569990f09467e8981cfcbf7064a7f))
+* **editor:** ensure trip and stop dates hydrate deterministically in editor modal ([#78](https://github.com/jpinosuarez/keeptrip/issues/78)) ([7d9b771](https://github.com/jpinosuarez/keeptrip/commit/7d9b7713faeeb7c5060c4c1a27617d5714636235))
+* **editor:** guard legacy EdicionModal cancel and fix formData refs ([#93](https://github.com/jpinosuarez/keeptrip/issues/93)) ([50a0818](https://github.com/jpinosuarez/keeptrip/commit/50a0818b5bc5f47a820dab5e6a3f0d5634db7eaf))
+* **editor:** implement elastic date recalculation and non-blocking stop date selection ([#80](https://github.com/jpinosuarez/keeptrip/issues/80)) ([b6e0a29](https://github.com/jpinosuarez/keeptrip/commit/b6e0a294942a80e6df34036a67289887ee95571a))
+* **gamification:** bound CelebrationQueue scroll and persist seen-once per uid ([#94](https://github.com/jpinosuarez/keeptrip/issues/94)) ([9266c3e](https://github.com/jpinosuarez/keeptrip/commit/9266c3ed823bb716520f32a1ac3b00bb7aa7dac6))
+* **wishlist:** ensure proper deletion of wishlist items and countries ([c2d6faf](https://github.com/jpinosuarez/keeptrip/commit/c2d6faf8123243f0c48f8a8bb54af1036cbd7893))
+* **worldmap:** update pin rendering logic based on birth and residence cities ([8e28415](https://github.com/jpinosuarez/keeptrip/commit/8e28415eb4c7344d403cc2707c3449400766276f))
+
+
+### Performance Improvements
+
+* **core:** optimize GPU compositing, memoize SVG geometry, and clean card listeners ([#81](https://github.com/jpinosuarez/keeptrip/issues/81)) ([1868c46](https://github.com/jpinosuarez/keeptrip/commit/1868c469e10e75a253f137d18ee941a3161f2d5b))
+
 ## [1.1.0](https://github.com/jpinosuarez/keeptrip/compare/v1.0.1...v1.1.0) (2026-10-21)
 
 
